@@ -3,58 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мой дашборд v17</title>
+<title>Мой дашборд v19</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:'Segoe UI',Arial,sans-serif;background:#0c1016;color:#e7ebf0}
-#side{position:fixed;left:0;top:0;bottom:0;width:112px;background:#11161d;border-right:1px solid #1f2937;display:flex;flex-direction:column;gap:4px;padding:14px 8px;z-index:10}
-.sb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 4px;border:none;background:transparent;color:#9aa4b2;font:inherit;font-size:11px;border-radius:12px;cursor:pointer;transition:.15s}
+body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#f3f2ee;color:#1d1d1f}
+#side{position:fixed;left:0;top:0;bottom:0;width:104px;background:#131313;display:flex;flex-direction:column;gap:6px;padding:16px 10px;z-index:10;border-radius:0 22px 22px 0}
+.sb{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border:none;background:transparent;color:#8d8d93;font:inherit;font-size:11px;border-radius:14px;cursor:pointer;transition:.15s}
 .sb .ic{font-size:20px}
-.sb:hover{background:#1a2230;color:#fff}
-.sb.on{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;box-shadow:0 4px 14px rgba(249,115,22,.35)}
-.ver{margin-top:auto;color:#fb923c;border:1px solid #f97316;border-radius:8px;padding:5px 4px;font-size:11px;text-align:center;cursor:pointer}
-.ver:hover{background:rgba(249,115,22,.15)}
-#main{margin-left:112px;padding:24px;max-width:1100px;min-height:100vh;background:radial-gradient(1200px 600px at 80% -10%,rgba(249,115,22,.08),transparent 60%)}
-h1{font-size:24px;margin-bottom:6px;background:linear-gradient(90deg,#fb923c,#fdba74);-webkit-background-clip:text;background-clip:text;color:transparent;width:max-content}
-.card{background:#141a23;border:1px solid #232d3a;border-top:3px solid #f97316;border-radius:14px;padding:16px;margin-bottom:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:14px}
-.kpi{background:#141a23;border:1px solid #232d3a;border-top:3px solid #f97316;border-radius:14px;padding:14px}
-.kpi .lbl{font-size:13px;color:#8b95a3}
-.kpi .val{font-size:22px;font-weight:700;margin-top:4px;color:#fff}
-.kpi .sub{font-size:12px;color:#6b7280;margin-top:2px}
+.sb:hover{background:#232323;color:#fff}
+.sb.on{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;box-shadow:0 6px 16px rgba(249,115,22,.4)}
+.ver{margin-top:auto;color:#fb923c;border:1px solid #3a3a3a;border-radius:10px;padding:6px 4px;font-size:11px;text-align:center;cursor:pointer}
+.ver:hover{background:#232323}
+#main{margin-left:104px;padding:28px 30px;max-width:1140px;min-height:100vh}
+h1{font-size:26px;margin-bottom:4px;color:#131313;font-weight:800;letter-spacing:-.5px}
+.card{background:#fff;border:1px solid #edebe6;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 4px rgba(20,20,20,.05)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid #edebe6;border-radius:18px;padding:16px;box-shadow:0 1px 4px rgba(20,20,20,.05)}
+.kpi .lbl{font-size:13px;color:#8a8578}
+.kpi .val{font-size:24px;font-weight:800;margin-top:6px;color:#131313;letter-spacing:-.5px}
+.kpi .sub{font-size:12px;color:#a3a09a;margin-top:3px}
+.kpi.dark{background:#141414;border-color:#141414}
+.kpi.dark .lbl{color:#9a9a93}
+.kpi.dark .val{color:#fff}
+.kpi.dark .sub{color:#7c7c76}
 .tabs{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
-.tab{padding:6px 14px;border-radius:20px;border:1px solid #2a3441;background:#141a23;color:#cbd5e1;cursor:pointer;font-size:14px}
-.tab.on{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border-color:transparent}
+.tab{padding:7px 16px;border-radius:999px;border:none;background:#e9e7e1;color:#5b584f;cursor:pointer;font-size:14px}
+.tab.on{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;box-shadow:0 4px 12px rgba(249,115,22,.3)}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
-.t th{border-bottom:2px solid #2a3441;padding:6px 8px;text-align:left;font-size:13px;color:#8b95a3}
-.t td{border-bottom:1px solid #1c242f;padding:4px 8px;vertical-align:middle}
-.t tr:hover td{background:#1a2230}
-.cell{width:100%;border:none;background:transparent;color:#e7ebf0;font:inherit;padding:3px 4px;border-radius:4px}
-.cell:focus{background:#1f2937;outline:1px solid #f97316}
+.t th{border-bottom:2px solid #efede8;padding:7px 8px;text-align:left;font-size:12px;color:#9a968c;text-transform:uppercase;letter-spacing:.4px}
+.t td{border-bottom:1px solid #f3f1ec;padding:5px 8px;vertical-align:middle}
+.t tr:hover td{background:#faf9f6}
+.cell{width:100%;border:none;background:transparent;color:#1d1d1f;font:inherit;padding:4px 6px;border-radius:6px}
+.cell:focus{background:#f6f4ef;outline:2px solid #fb923c}
 .num{text-align:right}.r{text-align:right}
-.btn{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;margin:4px 4px 0 0;box-shadow:0 2px 8px rgba(249,115,22,.3)}
-.btn.gray{background:#374151;box-shadow:none}.btn.red{background:#dc2626;box-shadow:none}
-.del{color:#f87171;border:none;background:none;cursor:pointer;font-size:15px}
+.btn{background:linear-gradient(135deg,#f97316,#fb923c);color:#fff;border:none;padding:9px 16px;border-radius:12px;cursor:pointer;font-size:14px;margin:4px 4px 0 0;box-shadow:0 3px 10px rgba(249,115,22,.3)}
+.btn.gray{background:#e9e7e1;color:#4c4a44;box-shadow:none}
+.btn.red{background:#dc2626;box-shadow:none}
+.del{color:#e11d48;border:none;background:none;cursor:pointer;font-size:15px}
 .mrow{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
-.mname{font-size:18px;font-weight:700;min-width:120px}
+.mname{font-size:19px;font-weight:800;min-width:120px}
 .hgrid{display:flex;flex-wrap:wrap;gap:6px}
-.hd{width:34px;height:34px;border-radius:50%;border:2px solid #2a3441;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;user-select:none;background:#141a23;color:#e7ebf0}
+.hd{width:34px;height:34px;border-radius:50%;border:2px solid #e3e0d9;display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;user-select:none;background:#fff;color:#1d1d1f}
 .hhead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
-.gtrack{position:relative;flex:1;height:14px;background:#1c242f;border-radius:7px}
-.gbar{position:absolute;top:0;height:14px;border-radius:7px;background:linear-gradient(90deg,#f97316,#fb923c)}
-.ghdr{display:flex;margin-left:150px;font-size:11px;color:#8b95a3}
+.grow{display:flex;align-items:center;gap:10px;margin:6px 0}
+.glabel{width:150px;font-size:13px;flex-shrink:0}
+.gtrack{position:relative;flex:1;height:14px;background:#efede8;border-radius:8px}
+.gbar{position:absolute;top:0;height:14px;border-radius:8px;background:linear-gradient(90deg,#f97316,#fb923c)}
+.ghdr{display:flex;margin-left:150px;font-size:11px;color:#9a968c}
 .ghdr span{flex:1;text-align:center}
-#err{position:fixed;left:112px;right:0;bottom:0;background:#dc2626;color:#fff;padding:8px 14px;font-size:13px;display:none;z-index:99}
-input.f,select.f{padding:7px 9px;border:1px solid #2a3441;border-radius:8px;font:inherit;background:#141a23;color:#e7ebf0}
-input.f::placeholder{color:#5b6472}
-select.f option{background:#141a23}
+#err{position:fixed;left:104px;right:0;bottom:0;background:#dc2626;color:#fff;padding:8px 14px;font-size:13px;display:none;z-index:99}
+input.f,select.f{padding:8px 10px;border:1px solid #e3e0d9;border-radius:10px;font:inherit;background:#faf9f6;color:#1d1d1f}
+input.f::placeholder{color:#b0aca2}
+select.f option{background:#fff}
 .frow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 input[type=checkbox].chk{width:16px;height:16px;cursor:pointer;accent-color:#f97316}
-input[type=date],input[type=month]{color-scheme:dark}
-canvas{max-width:100%}
-.small{font-size:13px;color:#8b95a3}
-@media(max-width:700px){#side{width:56px}.sb .lbl{display:none}#main{margin-left:56px}#err{left:56px}}
+canvas{max-width:100%;border-radius:12px}
+.small{font-size:13px;color:#9a968c}
+@media(max-width:700px){#side{width:58px;border-radius:0}.sb .lbl{display:none}#main{margin-left:58px;padding:18px}#err{left:58px}}
 </style>
 </head>
 <body>
@@ -67,7 +73,7 @@ canvas{max-width:100%}
 <button class="sb" data-p="hab" onclick="go('hab')"><span class="ic">✅</span><span class="lbl">Привычки</span></button>
 <button class="sb" onclick="ghPush()"><span class="ic">☁️</span><span class="lbl">В GitHub</span></button>
 <button class="sb" onclick="ghPull()"><span class="ic">⬇️</span><span class="lbl">Из GitHub</span></button>
-<div class="ver" style="border-color:#374151;color:#6b7280" id="ghst">—</div>
+<div class="ver" id="ghst">—</div>
 </div>
 <div id="main">
 <div id="pg-home" class="page"></div>
@@ -84,7 +90,7 @@ const fmt=n=>(Math.round((n||0)*100)/100).toLocaleString('ru-RU');
 const sum=(a,f)=>a.reduce((s,x)=>s+((f?f(x):x)||0),0);
 function isoOf(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 const MONTHS=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-window.addEventListener('error',e=>{const el=$('#err');if(el){el.style.display='block';el.textContent='Ошибка: '+(e.message||e.type)+' — пришлите этот текст Алисе';}});
+window.addEventListener('error',e=>{const el=$('#err');if(el){el.style.display='block';el.textContent='Ошибка: '+(e.message||e.type);}});
 function errShow(ctx,e){const el=$('#err');if(el){el.style.display='block';el.textContent='Ошибка ('+ctx+'): '+(e&&e.message?e.message:e);}}
 let _eid=0,_tid=0;
 function nextId(){return 'e'+(++_eid)+'_'+Math.floor(Math.random()*9999);}
@@ -98,48 +104,13 @@ function mkMonth(name){
   expFix:[],
   expVar:[mkRow('Продукты',10000,0),mkRow('Транспорт',3000,0),mkRow('Кафе',5000,0)],
   sav:[mkRow('Подушка',10000,0)],
-  credits:[
-   {name:'Т-кредитка',pay:30000,paid:0,debtStart:69493,due:20},
-   {name:'Пример банка',pay:5000,paid:0,debtStart:120000,due:5}
-  ]};
+  credits:[{name:'Новый банк',pay:0,paid:0,debtStart:0,due:0}]};
 }
-function defaults(){
- return {
-  sec:{work:'proj',biz:'proj',pers:'proj'},
-  finTab:'ov',finM:2,habM:null,
-  projects:{
-   work:[{name:'Отчёт за квартал',prog:0,start:'2026-10-01',end:'2026-12-31'}],
-   biz:[{name:'Продажи',prog:0,start:'2026-09-01',end:'2026-12-31'}],
-   pers:[{name:'Ремонт',prog:0,start:'2026-08-15',end:'2026-11-30'}]
-  },
-  tasks:{
-   work:[mkTask('Созвон с командой','Отчёт за квартал','Высокий','2026-11-25','2026-11-18')],
-   biz:[mkTask('Обновить прайс','Продажи','Средний','','2026-11-20')],
-   pers:[mkTask('Записаться к врачу','Ремонт','Высокий','','2026-11-19')]
-  },
-  months:[mkMonth('Сентябрь'),mkMonth('Октябрь'),mkMonth('Ноябрь')],
-  expenses:[],habits:[
-   {id:1,name:'Зарядка',color:'#f97316',marks:{}},
-   {id:2,name:'Чтение 15 минут',color:'#10b981',marks:{}},
-   {id:3,name:'Без сахара',color:'#ef4444',marks:{}}
-  ]
- };
-}
-const KEY='aliceDashV14';
+const EMBED={"sec":{"work":"proj","biz":"proj","pers":"proj"},"finTab":"ov","finM":2,"habM":"2026-11","projects":{"work":[{"name":"Отчёт за квартал","prog":0,"start":"2026-10-01","end":"2026-12-31"}],"biz":[{"name":"Продажи","prog":0,"start":"2026-09-01","end":"2026-12-31"}],"pers":[{"name":"Ремонт","prog":0,"start":"2026-08-15","end":"2026-11-30"}]},"tasks":{"work":[],"biz":[],"pers":[]},"months":[{"name":"Июнь","income":[{"name":"Зарплата","plan":174955,"fact":174955},{"name":"Аванс","plan":100000,"fact":0},{"name":"Бизнес","plan":0,"fact":3900}],"expFix":[{"name":"Продукты","plan":15000,"fact":26587.05},{"name":"Кредиты","plan":51000,"fact":64757},{"name":"Комуналка","plan":7000,"fact":8636},{"name":"Мобильная связь","plan":2000,"fact":2174},{"name":"Инвест Копилка","plan":15800,"fact":1078},{"name":"Мобильные подписки","plan":3000,"fact":3603}],"expVar":[{"name":"Продукты","plan":15000,"fact":0},{"name":"Кредиты","plan":51000,"fact":0},{"name":"Комуналка","plan":7000,"fact":0},{"name":"Мобильная связь","plan":2000,"fact":0},{"name":"Инвест Копилка","plan":15800,"fact":0},{"name":"Мобильные подписки","plan":3000,"fact":0},{"name":"Авто","plan":0,"fact":0},{"name":"Здоровье","plan":0,"fact":0},{"name":"Одежда","plan":0,"fact":0},{"name":"Развлечение","plan":0,"fact":0},{"name":"Детям","plan":0,"fact":0},{"name":"Родителям","plan":0,"fact":0},{"name":"Озон","plan":0,"fact":0},{"name":"Разное","plan":0,"fact":0},{"name":"Красота","plan":0,"fact":0},{"name":"инвестиции","plan":0,"fact":0}],"sav":[{"name":"Долгосрочные","plan":36166,"fact":36166},{"name":"Инвестиции","plan":8456,"fact":7456},{"name":"Накопительный","plan":10000,"fact":6305}],"credits":[{"name":"Ипотека","pay":15000,"paid":15000,"debtStart":0,"due":0},{"name":"Кредитка Т","pay":1000,"paid":1000,"debtStart":0,"due":0},{"name":"Кредит яндекс","pay":20000,"paid":20000,"debtStart":0,"due":0},{"name":"Совкомбанк","pay":6626,"paid":6626,"debtStart":0,"due":0},{"name":"Хоум экспресс","pay":12000,"paid":12000,"debtStart":0,"due":0}]},{"name":"Июль","income":[{"name":"Остаток","plan":100000,"fact":103145},{"name":"Зарплата","plan":80000,"fact":85865.26},{"name":"Бизнес","plan":0,"fact":26000},{"name":"Декретные","plan":42000,"fact":40178.01},{"name":"Аванс","plan":72000,"fact":78271.5}],"expFix":[{"name":"Продукты","plan":30000,"fact":53339.52},{"name":"Кредиты","plan":80316.23,"fact":75275},{"name":"Комуналка","plan":7000,"fact":5859.39},{"name":"Мобильная связь","plan":2188,"fact":1978.28},{"name":"Инвест Копилка","plan":1200,"fact":602},{"name":"Мобильные подписки","plan":3603,"fact":3593},{"name":"Красота","plan":3200,"fact":0}],"expVar":[{"name":"Продукты","plan":30000,"fact":0},{"name":"Кредиты","plan":80316.23,"fact":0},{"name":"Комуналка","plan":7000,"fact":0},{"name":"Авто","plan":15000,"fact":0},{"name":"Здоровье","plan":1000,"fact":0},{"name":"Одежда","plan":5000,"fact":0},{"name":"Развлечение","plan":1000,"fact":0},{"name":"Мобильная связь","plan":2188,"fact":0},{"name":"Инвест Копилка","plan":1200,"fact":0},{"name":"Детям","plan":5000,"fact":0},{"name":"Мобильные подписки","plan":3603,"fact":0},{"name":"Родителям","plan":1000,"fact":0},{"name":"Озон","plan":5000,"fact":0},{"name":"Разное","plan":7000,"fact":0},{"name":"Красота","plan":3200,"fact":0},{"name":"инвестиции","plan":15000,"fact":0}],"sav":[{"name":"Долгосрочные","plan":36107,"fact":37607},{"name":"Инвестиции","plan":9456,"fact":10420},{"name":"Накопительный","plan":12327.13,"fact":85327},{"name":"Золото","plan":3012,"fact":1968},{"name":"Инвесткопилка","plan":1604,"fact":403.9}],"credits":[{"name":"Озон","pay":1127.32,"paid":1127.32,"debtStart":0,"due":0},{"name":"Кредитка Т","pay":9850,"paid":10493,"debtStart":0,"due":0},{"name":"Кредит яндекс","pay":17915.73,"paid":18000,"debtStart":0,"due":0},{"name":"Совкомбанк","pay":6626,"paid":6626,"debtStart":0,"due":0},{"name":"Хоум экспресс","pay":11662.86,"paid":15000,"debtStart":0,"due":0},{"name":"Ипотека","pay":15000,"paid":15000,"debtStart":0,"due":0},{"name":"Сбер кредитка","pay":603.14,"paid":603,"debtStart":0,"due":0},{"name":"Сбер кредит","pay":2875.1,"paid":2875.1,"debtStart":0,"due":0},{"name":"Сбер кредит 2","pay":2776.2,"paid":2776.2,"debtStart":0,"due":0},{"name":"Сбер кредит 3","pay":2089.22,"paid":2089.22,"debtStart":0,"due":0},{"name":"Т кредитка","pay":2100,"paid":2100,"debtStart":0,"due":0},{"name":"Кредит европа банк","pay":835.52,"paid":836,"debtStart":0,"due":0},{"name":"Яндекс банк","pay":3738,"paid":4000,"debtStart":0,"due":0}]},{"name":"Август","income":[{"name":"Остаток","plan":46909,"fact":46909},{"name":"Отпускные","plan":80000,"fact":89151.42},{"name":"Зарплата","plan":83458,"fact":0},{"name":"Бизнес","plan":0,"fact":0},{"name":"Декретные","plan":42000,"fact":55526.94},{"name":"Аванс","plan":28571,"fact":0}],"expFix":[{"name":"Продукты","plan":30000,"fact":36068.31},{"name":"Кредиты","plan":80316.23,"fact":34156.02},{"name":"Комуналка","plan":7000,"fact":0},{"name":"Мобильная связь","plan":2188,"fact":1040},{"name":"Инвест Копилка","plan":1200,"fact":300},{"name":"Мобильные подписки","plan":3603,"fact":2412},{"name":"Красота","plan":3200,"fact":0}],"expVar":[{"name":"Продукты","plan":30000,"fact":0},{"name":"Кредиты","plan":80316.23,"fact":0},{"name":"Комуналка","plan":7000,"fact":0},{"name":"Авто","plan":10000,"fact":0},{"name":"Здоровье","plan":15000,"fact":0},{"name":"Одежда","plan":20000,"fact":0},{"name":"Развлечение","plan":5000,"fact":0},{"name":"Мобильная связь","plan":2188,"fact":0},{"name":"Инвест Копилка","plan":1200,"fact":0},{"name":"Детям","plan":5000,"fact":0},{"name":"Мобильные подписки","plan":3603,"fact":0},{"name":"Родителям","plan":1000,"fact":0},{"name":"Озон","plan":5000,"fact":0},{"name":"Разное","plan":50000,"fact":0},{"name":"Красота","plan":3200,"fact":0},{"name":"инвестиции","plan":15000,"fact":0}],"sav":[{"name":"Долгосрочные","plan":42107,"fact":37607},{"name":"Инвестиции","plan":11456,"fact":10420},{"name":"Накопительный","plan":0,"fact":85327},{"name":"Золото","plan":0,"fact":2022.74},{"name":"Инвесткопилка","plan":3615,"fact":2415.33}],"credits":[{"name":"Озон","pay":1127.32,"paid":0,"debtStart":0,"due":0},{"name":"Кредитка Т","pay":9850,"paid":30000,"debtStart":0,"due":0},{"name":"Кредит яндекс","pay":17915.73,"paid":0,"debtStart":0,"due":0},{"name":"Совкомбанк","pay":6626,"paid":0,"debtStart":0,"due":0},{"name":"Хоум экспресс","pay":11662.86,"paid":0,"debtStart":0,"due":0},{"name":"Ипотека","pay":15000,"paid":0,"debtStart":0,"due":0},{"name":"Сбер кредитка","pay":603.14,"paid":0,"debtStart":0,"due":0},{"name":"Сбер кредит","pay":2875.1,"paid":0,"debtStart":0,"due":0},{"name":"Сбер кредит 2","pay":2776.2,"paid":0,"debtStart":0,"due":0},{"name":"Сбер кредит 3","pay":2089.22,"paid":0,"debtStart":0,"due":0},{"name":"Т кредитка","pay":2100,"paid":0,"debtStart":0,"due":0},{"name":"Кредит европа банк","pay":835.52,"paid":0,"debtStart":0,"due":0},{"name":"Яндекс банк","pay":3738,"paid":0,"debtStart":0,"due":0},{"name":"Долг общий — Ринальд","pay":0,"paid":0,"debtStart":2355736.41,"due":0},{"name":"Долг общий — Лилия","pay":0,"paid":0,"debtStart":259562.03,"due":0}]}],"expenses":[{"d":"2026-06-15","sum":12169.0,"cat":"Кредиты","note":"Альфа · Возврат денег за временную зарплату","id":"e1"},{"d":"2026-06-15","sum":968.05,"cat":"Продукты","note":"Альфа · продукты","id":"e2"},{"d":"2026-06-15","sum":1001.0,"cat":"Мобильная связь","note":"Т Банк · Я и Азель","id":"e3"},{"d":"2026-06-15","sum":300.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e4"},{"d":"2026-06-15","sum":9455.0,"cat":"Кредиты","note":"Т Банк · Кредит Лиля","id":"e5"},{"d":"2026-06-15","sum":1954.0,"cat":"Детям","note":"Т Банк · Подгузники","id":"e6"},{"d":"2026-06-15","sum":285.0,"cat":"Продукты","note":"Т Банк","id":"e7"},{"d":"2026-06-16","sum":612.0,"cat":"Кредиты","note":"Т Банк · Кредитка Ринальд","id":"e8"},{"d":"2026-06-16","sum":6624.0,"cat":"Кредиты","note":"Совком · Совком Кредит","id":"e9"},{"d":"2026-06-16","sum":1754.0,"cat":"Продукты","note":"Совком · Продукты","id":"e10"},{"d":"2026-06-17","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e11"},{"d":"2026-06-17","sum":590.0,"cat":"Кредиты","note":"Т Банк · Плата за обслуживание Т кредитка","id":"e12"},{"d":"2026-06-17","sum":194.0,"cat":"Кредиты","note":"Т Банк · Озон","id":"e13"},{"d":"2026-06-17","sum":828.0,"cat":"Продукты","note":"Совком · Продукты","id":"e14"},{"d":"2026-06-17","sum":20113.0,"cat":"Кредиты","note":"Альфа · Яндекс","id":"e15"},{"d":"2026-06-18","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e16"},{"d":"2026-06-18","sum":1890.0,"cat":"Мобильные подписки","note":"Альфа · 101 подписка","id":"e17"},{"d":"2026-06-18","sum":600.0,"cat":"Мобильная связь","note":"Альфа · ета","id":"e18"},{"d":"2026-06-18","sum":178.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e19"},{"d":"2026-06-18","sum":6639.0,"cat":"Одежда","note":"Т Банк · Айлин одежда","id":"e20"},{"d":"2026-06-18","sum":6636.0,"cat":"Комуналка","note":"Т Банк","id":"e21"},{"d":"2026-06-18","sum":285.0,"cat":"Продукты","note":"Совком","id":"e22"},{"d":"2026-06-19","sum":26000.0,"cat":"Детям","note":"Т Банк · Лагерь Азель","id":"e23"},{"d":"2026-06-19","sum":285.0,"cat":"Продукты","note":"Т Банк","id":"e24"},{"d":"2026-06-19","sum":3172.0,"cat":"Продукты","note":"Совком","id":"e25"},{"d":"2026-06-20","sum":704.0,"cat":"Родителям","note":"Альфа · Оприскиватель","id":"e26"},{"d":"2026-06-20","sum":449.0,"cat":"Мобильные подписки","note":"Т Банк · Яндекс подписка","id":"e27"},{"d":"2026-06-20","sum":1696.0,"cat":"Продукты","note":"Совком · Фрукты","id":"e28"},{"d":"2026-06-20","sum":911.0,"cat":"Здоровье","note":"Совком","id":"e29"},{"d":"2026-06-21","sum":1513.0,"cat":"Авто","note":"Альфа · Заправка","id":"e30"},{"d":"2026-06-21","sum":1063.0,"cat":"Развлечение","note":"Альфа · Обед","id":"e31"},{"d":"2026-06-21","sum":1484.0,"cat":"Продукты","note":"Совком","id":"e32"},{"d":"2026-06-22","sum":800.0,"cat":"Авто","note":"Альфа · Диагностика","id":"e33"},{"d":"2026-06-22","sum":300.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e34"},{"d":"2026-06-22","sum":559.0,"cat":"Развлечение","note":"Совком · Обед","id":"e35"},{"d":"2026-06-22","sum":555.0,"cat":"Продукты","note":"Совком","id":"e36"},{"d":"2026-06-23","sum":573.0,"cat":"Мобильная связь","note":"Альфа","id":"e37"},{"d":"2026-06-23","sum":989.0,"cat":"Продукты","note":"Альфа · Вода в ЦЕХ деньги возврвтные","id":"e38"},{"d":"2026-06-23","sum":1100.0,"cat":"Авто","note":"Альфа · Запчасти","id":"e39"},{"d":"2026-06-23","sum":2209.0,"cat":"Продукты","note":"Совком","id":"e40"},{"d":"2026-06-24","sum":7496.0,"cat":"Авто","note":"Альфа · Запчасти","id":"e41"},{"d":"2026-06-24","sum":986.0,"cat":"Развлечение","note":"Альфа","id":"e42"},{"d":"2026-06-24","sum":1618.0,"cat":"Озон","note":"Т Банк","id":"e43"},{"d":"2026-06-24","sum":583.0,"cat":"Продукты","note":"Совком","id":"e44"},{"d":"2026-06-25","sum":3370.0,"cat":"Развлечение","note":"Альфа · 2246 должно вернутся","id":"e45"},{"d":"2026-06-25","sum":385.0,"cat":"Продукты","note":"Альфа","id":"e46"},{"d":"2026-06-25","sum":2000.0,"cat":"Комуналка","note":"Т Банк","id":"e47"},{"d":"2026-06-25","sum":190.0,"cat":"Продукты","note":"Совком","id":"e48"},{"d":"2026-06-26","sum":560.0,"cat":"Разное","note":"Альфа · На день рождение Елизарову С.В.","id":"e49"},{"d":"2026-06-26","sum":285.0,"cat":"Развлечение","note":"Альфа","id":"e50"},{"d":"2026-06-26","sum":2500.0,"cat":"Авто","note":"Альфа · Сервис","id":"e51"},{"d":"2026-06-26","sum":1199.0,"cat":"Авто","note":"Альфа · Запчасти","id":"e52"},{"d":"2026-06-26","sum":0.0,"cat":"Разное","note":"Альфа · Вернутся траты цеховые (вернулись)","id":"e53"},{"d":"2026-06-26","sum":703.0,"cat":"Развлечение","note":"Альфа · Обед","id":"e54"},{"d":"2026-06-26","sum":1818.0,"cat":"Продукты","note":"Альфа","id":"e55"},{"d":"2026-06-26","sum":1274.0,"cat":"Развлечение","note":"Альфа","id":"e56"},{"d":"2026-06-26","sum":1550.0,"cat":"Красота","note":"Т Банк","id":"e57"},{"d":"2026-06-26","sum":1315.0,"cat":"Детям","note":"Т Банк · Одежда Азель","id":"e58"},{"d":"2026-06-27","sum":2914.0,"cat":"Авто","note":"Альфа · заправка","id":"e59"},{"d":"2026-06-27","sum":909.0,"cat":"Продукты","note":"Альфа","id":"e60"},{"d":"2026-06-27","sum":200.0,"cat":"Мобильные подписки","note":"Т Банк","id":"e61"},{"d":"2026-06-27","sum":120.0,"cat":"Разное","note":"Т Банк · подарочные конверты","id":"e62"},{"d":"2026-06-27","sum":778.0,"cat":"Продукты","note":"Т Банк · гостинцы на проводы","id":"e63"},{"d":"2026-06-27","sum":480.0,"cat":"Продукты","note":"Т Банк · гостинцы на проводы","id":"e64"},{"d":"2026-06-27","sum":50.0,"cat":"Продукты","note":"Т Банк · гостинцы на проводы пакет","id":"e65"},{"d":"2026-06-27","sum":518.0,"cat":"Продукты","note":"Т Банк · гостинцы на проводы пакет","id":"e66"},{"d":"2026-06-27","sum":2000.0,"cat":"Разное","note":"Т Банк · на подарок","id":"e67"},{"d":"2026-06-27","sum":300.0,"cat":"Продукты","note":"Т Банк","id":"e68"},{"d":"2026-06-27","sum":409.0,"cat":"Продукты","note":"Совком","id":"e69"},{"d":"2026-06-28","sum":851.0,"cat":"Продукты","note":"Альфа","id":"e70"},{"d":"2026-06-28","sum":9850.0,"cat":"Развлечение","note":"Альфа · аквапарк","id":"e71"},{"d":"2026-06-28","sum":90.0,"cat":"Продукты","note":"Альфа","id":"e72"},{"d":"2026-06-28","sum":285.0,"cat":"Развлечение","note":"Альфа","id":"e73"},{"d":"2026-06-28","sum":615.0,"cat":"Мобильные подписки","note":"Альфа · уфанет","id":"e74"},{"d":"2026-06-28","sum":449.0,"cat":"Мобильные подписки","note":"Альфа · ии","id":"e75"},{"d":"2026-06-28","sum":80.0,"cat":"Продукты","note":"Т Банк","id":"e76"},{"d":"2026-06-29","sum":456.0,"cat":"Развлечение","note":"Т Банк · обед","id":"e77"},{"d":"2026-06-29","sum":300.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e78"},{"d":"2026-06-29","sum":283.0,"cat":"Озон","note":"Т Банк · туалетная бумага","id":"e79"},{"d":"2026-06-29","sum":1444.0,"cat":"Продукты","note":"Т Банк","id":"e80"},{"d":"2026-06-30","sum":2622.0,"cat":"Продукты","note":"Т Банк","id":"e81"},{"d":"2026-06-30","sum":15000.0,"cat":"Кредиты","note":"Альфа","id":"e82"},{"d":"2026-07-01","sum":340.0,"cat":"Продукты","note":"Т Банк","id":"e83"},{"d":"2026-07-01","sum":299.0,"cat":"Мобильные подписки","note":"Т Банк · яндекс смарт хом","id":"e84"},{"d":"2026-07-01","sum":320.0,"cat":"Продукты","note":"Т Банк · 959","id":"e85"},{"d":"2026-07-02","sum":285.0,"cat":"Продукты","note":"Т Банк","id":"e86"},{"d":"2026-07-02","sum":300.0,"cat":"Авто","note":"Т Банк · Поездка на такси","id":"e87"},{"d":"2026-07-02","sum":399.0,"cat":"Мобильные подписки","note":"Т Банк · логик лайк","id":"e88"},{"d":"2026-07-03","sum":300.0,"cat":"Авто","note":"Т Банк · такси","id":"e89"},{"d":"2026-07-03","sum":555.0,"cat":"Продукты","note":"Т Банк","id":"e90"},{"d":"2026-07-03","sum":2117.0,"cat":"Продукты","note":"наличные · продукты","id":"e91"},{"d":"2026-07-04","sum":1229.0,"cat":"Развлечение","note":"наличные · суши","id":"e92"},{"d":"2026-07-05","sum":392.0,"cat":"Продукты","note":"наличные","id":"e93"},{"d":"2026-07-05","sum":1374.0,"cat":"Продукты","note":"наличные","id":"e94"},{"d":"2026-07-05","sum":285.0,"cat":"Продукты","note":"наличные","id":"e95"},{"d":"2026-07-06","sum":532.0,"cat":"Продукты","note":"наличные","id":"e96"},{"d":"2026-07-07","sum":2415.0,"cat":"Продукты","note":"наличные","id":"e97"},{"d":"2026-07-07","sum":10520.0,"cat":"Авто","note":"Кредитные · Ремонт авто яндекс банк","id":"e98"},{"d":"2026-07-08","sum":285.0,"cat":"Продукты","note":"наличные","id":"e99"},{"d":"2026-07-08","sum":1435.34,"cat":"Продукты","note":"Альфа","id":"e100"},{"d":"2026-07-08","sum":4000.0,"cat":"Кредиты","note":"Альфа · Лиля яндекс","id":"e101"},{"d":"2026-07-09","sum":285.0,"cat":"Продукты","note":"наличные","id":"e102"},{"d":"2026-07-09","sum":1500.0,"cat":"Продукты","note":"Альфа · кофе","id":"e103"},{"d":"2026-07-09","sum":400.0,"cat":"Мобильные подписки","note":"Т Банк · яндекс плюс","id":"e104"},{"d":"2026-07-09","sum":5677.35,"cat":"Разное","note":"Т Банк · страховка ипотеки","id":"e105"},{"d":"2026-07-09","sum":1000.0,"cat":"Озон","note":"Т Банк · шампунь","id":"e106"},{"d":"2026-07-09","sum":285.0,"cat":"Продукты","note":"Т Банк","id":"e107"},{"d":"2026-07-09","sum":888.0,"cat":"Авто","note":"Т Банк","id":"e108"},{"d":"2026-07-10","sum":799.0,"cat":"Мобильные подписки","note":"Т Банк · яндекс","id":"e109"},{"d":"2026-07-10","sum":999.46,"cat":"Авто","note":"Т Банк · заправка","id":"e110"},{"d":"2026-07-10","sum":493.19,"cat":"Продукты","note":"Т Банк","id":"e111"},{"d":"2026-07-10","sum":285.0,"cat":"Продукты","note":"наличные","id":"e112"},{"d":"2026-07-10","sum":6626.0,"cat":"Кредиты","note":"Альфа · совком","id":"e113"},{"d":"2026-07-10","sum":10676.0,"cat":"Кредиты","note":"Альфа","id":"e114"},{"d":"2026-07-10","sum":1404.87,"cat":"Продукты","note":"Альфа","id":"e115"},{"d":"2026-07-11","sum":1673.0,"cat":"Разное","note":"Альфа · подарок пете","id":"e116"},{"d":"2026-07-11","sum":1200.0,"cat":"Продукты","note":"Альфа","id":"e117"},{"d":"2026-07-11","sum":159.0,"cat":"Здоровье","note":"Альфа · лекарство маме","id":"e118"},{"d":"2026-07-11","sum":264.99,"cat":"Продукты","note":"Альфа","id":"e119"},{"d":"2026-07-11","sum":310.0,"cat":"Красота","note":"Т Банк","id":"e120"},{"d":"2026-07-12","sum":140.0,"cat":"Родителям","note":"Альфа · леска для тримера","id":"e121"},{"d":"2026-07-12","sum":646.96,"cat":"Продукты","note":"Альфа","id":"e122"},{"d":"2026-07-12","sum":399.0,"cat":"Мобильные подписки","note":"Т Банк · яндекс","id":"e123"},{"d":"2026-07-12","sum":88.0,"cat":"Развлечение","note":"Т Банк · кофе","id":"e124"},{"d":"2026-07-12","sum":192.0,"cat":"Родителям","note":"Т Банк · пиво папе","id":"e125"},{"d":"2026-07-13","sum":5859.39,"cat":"Комуналка","note":"Альфа","id":"e126"},{"d":"2026-07-13","sum":338.28,"cat":"Мобильная связь","note":"Альфа · лиля","id":"e127"},{"d":"2026-07-13","sum":2046.0,"cat":"Авто","note":"Альфа","id":"e128"},{"d":"2026-07-13","sum":3981.7,"cat":"Продукты","note":"Альфа","id":"e129"},{"d":"2026-07-13","sum":627.96,"cat":"Продукты","note":"Альфа","id":"e130"},{"d":"2026-07-13","sum":300.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e131"},{"d":"2026-07-13","sum":1354.79,"cat":"Продукты","note":"Т Банк","id":"e132"},{"d":"2026-07-13","sum":1218.0,"cat":"Продукты","note":"Т Банк","id":"e133"},{"d":"2026-07-14","sum":2000.0,"cat":"Родителям","note":"Альфа · теще на бензин","id":"e134"},{"d":"2026-07-14","sum":897.0,"cat":"Продукты","note":"Альфа","id":"e135"},{"d":"2026-07-14","sum":2046.0,"cat":"Авто","note":"Альфа","id":"e136"},{"d":"2026-07-14","sum":1633.0,"cat":"Детям","note":"Т Банк","id":"e137"},{"d":"2026-07-14","sum":1040.0,"cat":"Мобильная связь","note":"Т Банк","id":"e138"},{"d":"2026-07-14","sum":1553.0,"cat":"Озон","note":"Т Банк · Наушники лиле","id":"e139"},{"d":"2026-07-15","sum":2500.0,"cat":"Продукты","note":"Альфа · мед","id":"e140"},{"d":"2026-07-15","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e141"},{"d":"2026-07-15","sum":2200.0,"cat":"Красота","note":"Альфа","id":"e142"},{"d":"2026-07-15","sum":972.91,"cat":"Продукты","note":"Альфа","id":"e143"},{"d":"2026-07-15","sum":300.0,"cat":"Авто","note":"Т Банк · парковка","id":"e144"},{"d":"2026-07-16","sum":4993.0,"cat":"Кредиты","note":"Т Банк","id":"e145"},{"d":"2026-07-16","sum":502.96,"cat":"Продукты","note":"Т Банк","id":"e146"},{"d":"2026-07-16","sum":980.0,"cat":"Кредиты","note":"Т Банк · услуги банка","id":"e147"},{"d":"2026-07-16","sum":15000.0,"cat":"инвестиции","note":"Т Банк","id":"e148"},{"d":"2026-07-16","sum":752.0,"cat":"Разное","note":"Т Банк · подарок деду","id":"e149"},{"d":"2026-07-16","sum":767.93,"cat":"Продукты","note":"Т Банк","id":"e150"},{"d":"2026-07-16","sum":2920.0,"cat":"Здоровье","note":"Т Банк · дерматолог азель","id":"e151"},{"d":"2026-07-16","sum":2117.37,"cat":"Здоровье","note":"Т Банк · лекарство для азель","id":"e152"},{"d":"2026-07-17","sum":18000.0,"cat":"Кредиты","note":"Альфа · яндекс","id":"e153"},{"d":"2026-07-17","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e154"},{"d":"2026-07-17","sum":6600.0,"cat":"Озон","note":"Альфа · наушники","id":"e155"},{"d":"2026-07-17","sum":800.0,"cat":"Разное","note":"Альфа · ремонт часов","id":"e156"},{"d":"2026-07-17","sum":1900.0,"cat":"Авто","note":"Альфа · мойка","id":"e157"},{"d":"2026-07-17","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e158"},{"d":"2026-07-17","sum":130.0,"cat":"Продукты","note":"Т Банк","id":"e159"},{"d":"2026-07-18","sum":1501.0,"cat":"Продукты","note":"Альфа · гостинцы","id":"e160"},{"d":"2026-07-18","sum":328.81,"cat":"Продукты","note":"Альфа · гостинцы","id":"e161"},{"d":"2026-07-18","sum":229.98,"cat":"Продукты","note":"Альфа · корм кошачий","id":"e162"},{"d":"2026-07-18","sum":475.0,"cat":"Продукты","note":"Альфа · чебуреки","id":"e163"},{"d":"2026-07-18","sum":302.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e164"},{"d":"2026-07-18","sum":100.0,"cat":"Мобильные подписки","note":"Т Банк · Обслуживание Т банк","id":"e165"},{"d":"2026-07-19","sum":560.0,"cat":"Продукты","note":"Т Банк","id":"e166"},{"d":"2026-07-19","sum":2000.0,"cat":"Разное","note":"Альфа · Лиане за диплом подарок","id":"e167"},{"d":"2026-07-19","sum":1008.0,"cat":"Развлечение","note":"Альфа · Пиво","id":"e168"},{"d":"2026-07-19","sum":1749.0,"cat":"Развлечение","note":"Альфа · Суши","id":"e169"},{"d":"2026-07-19","sum":1241.0,"cat":"Озон","note":"Альфа · Наполнитель кошачий","id":"e170"},{"d":"2026-07-20","sum":355.0,"cat":"Продукты","note":"Альфа","id":"e171"},{"d":"2026-07-20","sum":449.0,"cat":"Мобильные подписки","note":"Альфа","id":"e172"},{"d":"2026-07-20","sum":940.94,"cat":"Продукты","note":"Совком","id":"e173"},{"d":"2026-07-20","sum":2050.0,"cat":"Озон","note":"Альфа · Наушники Лиле","id":"e174"},{"d":"2026-07-21","sum":150.0,"cat":"Авто","note":"Т Банк · такси","id":"e175"},{"d":"2026-07-21","sum":150.0,"cat":"Авто","note":"Т Банк · такси","id":"e176"},{"d":"2026-07-21","sum":170.0,"cat":"Здоровье","note":"Т Банк","id":"e177"},{"d":"2026-07-21","sum":285.0,"cat":"Продукты","note":"Совком","id":"e178"},{"d":"2026-07-21","sum":1377.48,"cat":"Продукты","note":"Совком","id":"e179"},{"d":"2026-07-21","sum":777.93,"cat":"Продукты","note":"Совком","id":"e180"},{"d":"2026-07-22","sum":285.0,"cat":"Продукты","note":"Совком","id":"e181"},{"d":"2026-07-22","sum":274.0,"cat":"Продукты","note":"Совком","id":"e182"},{"d":"2026-07-22","sum":384.99,"cat":"Продукты","note":"Совком","id":"e183"},{"d":"2026-07-23","sum":600.0,"cat":"Мобильная связь","note":"Альфа","id":"e184"},{"d":"2026-07-23","sum":15000.0,"cat":"Кредиты","note":"Альфа · Совком","id":"e185"},{"d":"2026-07-23","sum":2000.0,"cat":"Озон","note":"Альфа · Кофеварка","id":"e186"},{"d":"2026-07-23","sum":1652.0,"cat":"Продукты","note":"Совком","id":"e187"},{"d":"2026-07-24","sum":43.0,"cat":"Озон","note":"Т Банк","id":"e188"},{"d":"2026-07-24","sum":1451.18,"cat":"Продукты","note":"Совком","id":"e189"},{"d":"2026-07-24","sum":712.93,"cat":"Продукты","note":"Совком","id":"e190"},{"d":"2026-07-24","sum":678.0,"cat":"Здоровье","note":"Совком · аптека","id":"e191"},{"d":"2026-07-25","sum":658.0,"cat":"Развлечение","note":"Альфа","id":"e192"},{"d":"2026-07-25","sum":940.0,"cat":"Продукты","note":"Альфа","id":"e193"},{"d":"2026-07-25","sum":644.0,"cat":"Продукты","note":"Совком","id":"e194"},{"d":"2026-07-26","sum":1155.89,"cat":"Продукты","note":"Совком","id":"e195"},{"d":"2026-07-26","sum":285.0,"cat":"Продукты","note":"Совком","id":"e196"},{"d":"2026-07-27","sum":350.0,"cat":"Разное","note":"Альфа · копицентр","id":"e197"},{"d":"2026-07-27","sum":364.99,"cat":"Развлечение","note":"Альфа","id":"e198"},{"d":"2026-07-27","sum":1661.0,"cat":"Здоровье","note":"Т Банк · лекарство детям","id":"e199"},{"d":"2026-07-28","sum":449.0,"cat":"Мобильные подписки","note":"Альфа · ?","id":"e200"},{"d":"2026-07-28","sum":300.0,"cat":"Авто","note":"Т Банк · такси","id":"e201"},{"d":"2026-07-28","sum":997.4,"cat":"Продукты","note":"Т Банк","id":"e202"},{"d":"2026-07-28","sum":259.97,"cat":"Продукты","note":"Т Банк","id":"e203"},{"d":"2026-07-28","sum":409.44,"cat":"Продукты","note":"Совком","id":"e204"},{"d":"2026-07-28","sum":368.22,"cat":"Продукты","note":"Совком","id":"e205"},{"d":"2026-07-29","sum":284.96,"cat":"Продукты","note":"Альфа","id":"e206"},{"d":"2026-07-29","sum":1163.21,"cat":"Продукты","note":"Альфа","id":"e207"},{"d":"2026-07-29","sum":285.0,"cat":"Продукты","note":"Совком","id":"e208"},{"d":"2026-07-30","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e209"},{"d":"2026-07-30","sum":15000.0,"cat":"Кредиты","note":"Альфа · ипотека","id":"e210"},{"d":"2026-07-30","sum":1167.91,"cat":"Продукты","note":"Альфа","id":"e211"},{"d":"2026-07-30","sum":2200.0,"cat":"Здоровье","note":"Т Банк","id":"e212"},{"d":"2026-07-30","sum":171.74,"cat":"Продукты","note":"Т Банк","id":"e213"},{"d":"2026-07-30","sum":73000.0,"cat":"инвестиции","note":"Альфа · накопительный","id":"e214"},{"d":"2026-07-31","sum":1427.0,"cat":"Продукты","note":"Альфа","id":"e215"},{"d":"2026-07-31","sum":732.95,"cat":"Продукты","note":"Альфа","id":"e216"},{"d":"2026-07-31","sum":299.0,"cat":"Мобильные подписки","note":"Т Банк","id":"e217"},{"d":"2026-07-31","sum":612.0,"cat":"Продукты","note":"Т Банк · обед","id":"e218"},{"d":"2026-07-31","sum":5612.0,"cat":"Развлечение","note":"Т Банк · удочки","id":"e219"},{"d":"2026-07-31","sum":3410.0,"cat":"Авто","note":"Т Банк","id":"e220"},{"d":"2026-07-31","sum":285.0,"cat":"Развлечение","note":"Т Банк","id":"e221"},{"d":"2026-07-31","sum":110.0,"cat":"Развлечение","note":"Т Банк · дождевик","id":"e222"},{"d":"2026-07-31","sum":49.99,"cat":"Продукты","note":"Совком","id":"e223"},{"d":"2026-08-01","sum":478.34,"cat":"Продукты","note":"Альфа","id":"e224"},{"d":"2026-08-01","sum":2100.0,"cat":"Продукты","note":"Альфа","id":"e225"},{"d":"2026-08-01","sum":500.0,"cat":"Продукты","note":"Т Банк · ?","id":"e226"},{"d":"2026-08-01","sum":300.0,"cat":"Развлечение","note":"Т Банк","id":"e227"},{"d":"2026-08-01","sum":228.0,"cat":"Родителям","note":"Т Банк · леска","id":"e228"},{"d":"2026-08-02","sum":2250.0,"cat":"Авто","note":"Альфа · Штрафы","id":"e229"},{"d":"2026-08-02","sum":2500.0,"cat":"Озон","note":"Альфа","id":"e230"},{"d":"2026-08-02","sum":1292.89,"cat":"Продукты","note":"Т Банк","id":"e231"},{"d":"2026-08-03","sum":792.96,"cat":"Продукты","note":"Альфа","id":"e232"},{"d":"2026-08-03","sum":615.0,"cat":"Мобильные подписки","note":"Альфа · интернет","id":"e233"},{"d":"2026-08-03","sum":300.0,"cat":"Инвест Копилка","note":"Т Банк","id":"e234"},{"d":"2026-08-03","sum":1500.0,"cat":"Здоровье","note":"Т Банк · массаж айлин","id":"e235"},{"d":"2026-08-03","sum":799.0,"cat":"Мобильные подписки","note":"Т Банк · яндекс","id":"e236"},{"d":"2026-08-04","sum":1500.0,"cat":"Здоровье","note":"Т Банк · продукты","id":"e237"},{"d":"2026-08-04","sum":1537.45,"cat":"Продукты","note":"Т Банк","id":"e238"},{"d":"2026-08-05","sum":285.0,"cat":"Продукты","note":"Т Банк","id":"e239"},{"d":"2026-08-05","sum":1500.0,"cat":"Здоровье","note":"Т Банк · массаж","id":"e240"},{"d":"2026-08-05","sum":1240.0,"cat":"Продукты","note":"Т Банк","id":"e241"},{"d":"2026-08-05","sum":859.9,"cat":"Продукты","note":"Т Банк","id":"e242"},{"d":"2026-08-05","sum":280.5,"cat":"Продукты","note":"Т Банк","id":"e243"},{"d":"2026-08-05","sum":1518.48,"cat":"Продукты","note":"Т Банк","id":"e244"},{"d":"2026-08-06","sum":400.0,"cat":"Мобильные подписки","note":"Альфа · яндекс","id":"e245"},{"d":"2026-08-06","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e246"},{"d":"2026-08-06","sum":199.0,"cat":"Мобильные подписки","note":"Т Банк","id":"e247"},{"d":"2026-08-06","sum":1500.0,"cat":"Здоровье","note":"Т Банк · массаж","id":"e248"},{"d":"2026-08-06","sum":1326.0,"cat":"Озон","note":"Т Банк","id":"e249"},{"d":"2026-08-06","sum":175.0,"cat":"Здоровье","note":"Т Банк · леденцы от кашля","id":"e250"},{"d":"2026-08-06","sum":987.83,"cat":"Продукты","note":"Т Банк","id":"e251"},{"d":"2026-08-07","sum":2439.0,"cat":"Развлечение","note":"Альфа · чай","id":"e252"},{"d":"2026-08-07","sum":2810.0,"cat":"Авто","note":"Альфа","id":"e253"},{"d":"2026-08-07","sum":5160.0,"cat":"Развлечение","note":"Альфа · рыбалка","id":"e254"},{"d":"2026-08-07","sum":1040.0,"cat":"Разное","note":"Альфа","id":"e255"},{"d":"2026-08-07","sum":2500.0,"cat":"Озон","note":"Альфа","id":"e256"},{"d":"2026-08-07","sum":493.95,"cat":"Продукты","note":"Альфа","id":"e257"},{"d":"2026-08-07","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e258"},{"d":"2026-08-07","sum":285.0,"cat":"Продукты","note":"Т Банк","id":"e259"},{"d":"2026-08-07","sum":3200.0,"cat":"Кредиты","note":"Т Банк · Лиля","id":"e260"},{"d":"2026-08-07","sum":2401.81,"cat":"Продукты","note":"Т Банк","id":"e261"},{"d":"2026-08-07","sum":1000.0,"cat":"Озон","note":"Т Банк","id":"e262"},{"d":"2026-08-07","sum":330.0,"cat":"Продукты","note":"Т Банк","id":"e263"},{"d":"2026-08-07","sum":405.0,"cat":"Продукты","note":"Т Банк","id":"e264"},{"d":"2026-08-07","sum":239.98,"cat":"Продукты","note":"Т Банк","id":"e265"},{"d":"2026-08-07","sum":510.0,"cat":"Продукты","note":"Т Банк","id":"e266"},{"d":"2026-08-07","sum":300.0,"cat":"Авто","note":"Т Банк","id":"e267"},{"d":"2026-08-08","sum":2000.0,"cat":"Продукты","note":"Альфа","id":"e268"},{"d":"2026-08-09","sum":700.0,"cat":"Продукты","note":"Альфа","id":"e269"},{"d":"2026-08-09","sum":584.97,"cat":"Продукты","note":"Т Банк","id":"e270"},{"d":"2026-08-09","sum":1640.84,"cat":"Продукты","note":"Т Банк","id":"e271"},{"d":"2026-08-10","sum":15000.0,"cat":"Авто","note":"Альфа · ДТП","id":"e272"},{"d":"2026-08-10","sum":478.0,"cat":"Родителям","note":"Альфа","id":"e273"},{"d":"2026-08-10","sum":285.0,"cat":"Продукты","note":"Альфа","id":"e274"},{"d":"2026-08-10","sum":129.0,"cat":"Продукты","note":"Т Банк","id":"e275"},{"d":"2026-08-10","sum":30000.0,"cat":"Кредиты","note":"Т Банк","id":"e276"},{"d":"2026-08-10","sum":15000.0,"cat":"Здоровье","note":"Т Банк · массаж айлин","id":"e277"},{"d":"2026-08-10","sum":300.0,"cat":"инвестиции","note":"Т Банк","id":"e278"},{"d":"2026-08-10","sum":1109.0,"cat":"Одежда","note":"Т Банк","id":"e279"},{"d":"2026-08-10","sum":230.96,"cat":"Продукты","note":"Т Банк","id":"e280"},{"d":"2026-08-11","sum":3100.0,"cat":"Родителям","note":"Альфа","id":"e281"},{"d":"2026-08-11","sum":2745.0,"cat":"Родителям","note":"Альфа","id":"e282"},{"d":"2026-08-11","sum":25.0,"cat":"Родителям","note":"Альфа","id":"e283"},{"d":"2026-08-11","sum":4045.5,"cat":"Авто","note":"Альфа","id":"e284"},{"d":"2026-08-11","sum":399.0,"cat":"Мобильные подписки","note":"Т Банк","id":"e285"},{"d":"2026-08-11","sum":8500.0,"cat":"Развлечение","note":"Т Банк · Павловка","id":"e286"},{"d":"2026-08-11","sum":500.0,"cat":"Разное","note":"Т Банк","id":"e287"},{"d":"2026-08-11","sum":1500.0,"cat":"Здоровье","note":"Т Банк · Массаж Айлин","id":"e288"},{"d":"2026-08-11","sum":123.0,"cat":"Родителям","note":"Т Банк","id":"e289"},{"d":"2026-08-11","sum":149.99,"cat":"Продукты","note":"Т Банк","id":"e290"},{"d":"2026-08-12","sum":422.98,"cat":"Продукты","note":"Альфа · Павловка","id":"e291"},{"d":"2026-08-12","sum":400.0,"cat":"Озон","note":"Альфа","id":"e292"},{"d":"2026-08-12","sum":1889.0,"cat":"Продукты","note":"Альфа · Павловка","id":"e293"},{"d":"2026-08-12","sum":775.56,"cat":"Продукты","note":"Т Банк · Павловка","id":"e294"},{"d":"2026-08-12","sum":558.0,"cat":"Развлечение","note":"Т Банк · Павловка","id":"e295"},{"d":"2026-08-12","sum":3885.77,"cat":"Продукты","note":"Т Банк · Павловка","id":"e296"},{"d":"2026-08-12","sum":5000.0,"cat":"Развлечение","note":"Т Банк · Павловка","id":"e297"},{"d":"2026-08-12","sum":1130.88,"cat":"Продукты","note":"Т Банк · Павловка","id":"e298"},{"d":"2026-08-12","sum":1529.0,"cat":"Продукты","note":"Т Банк · Павловка","id":"e299"},{"d":"2026-08-12","sum":885.0,"cat":"Продукты","note":"Т Банк · Павловка","id":"e300"},{"d":"2026-08-12","sum":349.99,"cat":"Продукты","note":"Т Банк · Павловка","id":"e301"},{"d":"2026-08-12","sum":8500.0,"cat":"Развлечение","note":"Т Банк · Павловка","id":"e302"},{"d":"2026-08-13","sum":1490.0,"cat":"Развлечение","note":"Альфа · Павловка","id":"e303"},{"d":"2026-08-13","sum":1000.0,"cat":"Разное","note":"Альфа · Эмилю","id":"e304"},{"d":"2026-08-13","sum":759.34,"cat":"Кредиты","note":"Т Банк · Павловка","id":"e305"},{"d":"2026-08-13","sum":2090.31,"cat":"Продукты","note":"Т Банк · Павловка","id":"e306"},{"d":"2026-08-13","sum":109.99,"cat":"Продукты","note":"Т Банк · Павловка","id":"e307"},{"d":"2026-08-13","sum":5000.0,"cat":"Развлечение","note":"Т Банк · Павловка","id":"e308"},{"d":"2026-08-13","sum":169.98,"cat":"Продукты","note":"Т Банк · Павловка","id":"e309"},{"d":"2026-08-13","sum":1040.0,"cat":"Мобильная связь","note":"Т Банк","id":"e310"},{"d":"2026-08-13","sum":196.68,"cat":"Кредиты","note":"Т Банк","id":"e311"}],"habits":[{"id":1,"name":"Зарядка","color":"#f97316","marks":{}},{"id":2,"name":"Чтение 15 минут","color":"#10b981","marks":{}},{"id":3,"name":"Без сахара","color":"#ef4444","marks":{}}]};
+function defaults(){return JSON.parse(JSON.stringify(EMBED));}
+const KEY='aliceDashV18';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-/* если под своим ярлыком данных нет — ищем данные дашборда под любым другим ярлыком */
-if(!S||!S.months){
- try{
-  for(let i=0;i<localStorage.length;i++){
-   const k=localStorage.key(i);
-   if(k===KEY)continue;
-   let d=null;
-   try{d=JSON.parse(localStorage.getItem(k))}catch(e){d=null}
-   if(d&&d.months&&Array.isArray(d.months)&&d.months.length&&d.months[0]&&d.months[0].income){S=d;break;}
-  }
- }catch(e){}
-}
 if(!S||!S.months)S=defaults();
 function repair(){
  ['work','biz','pers'].forEach(p=>{
@@ -173,6 +144,7 @@ function repair(){
 repair();
 let _ghT=null;
 function save(){
+ S.savedAt=Date.now();
  localStorage.setItem(KEY,JSON.stringify(S));
  if(localStorage.getItem('ghTok')&&localStorage.getItem('ghGist')){
   clearTimeout(_ghT);
@@ -180,7 +152,7 @@ function save(){
  }
 }
 function resetAll(){
- if(confirm('Сбросить все данные дашборда? Данные заменятся на примеры. Если включено хранение в GitHub — потом нажмите «Из GitHub», чтобы вернуть записи.')){
+ if(confirm('Сбросить все данные дашборда? Данные заменятся на данные из Excel. Если включено хранение в GitHub — потом нажмите «Из GitHub», чтобы вернуть записи.')){
   localStorage.removeItem(KEY);
   location.reload();
  }
@@ -197,10 +169,28 @@ function ghToken(){
  return tok;
 }
 function ghSt(txt,color){const e=$('#ghst');if(e){e.textContent=txt;e.style.color=color;}}
+/* ищем уже существующее хранилище дашборда среди gist'ов — чтобы второе устройство подключилось к тому же */
+async function ghFind(tok){
+ try{
+  const res=await fetch('https://api.github.com/gists?per_page=100',{headers:ghHeaders(tok)});
+  if(!res.ok)return null;
+  const list=await res.json();
+  const g=(list||[]).find(g=>g.files&&g.files['dashboard-data.json']);
+  return g?g.id:null;
+ }catch(e){return null;}
+}
 async function ghPush(silent){
  try{
   const tok=ghToken();if(!tok)return;
   let gistId=localStorage.getItem('ghGist');
+  if(!gistId){
+   gistId=await ghFind(tok);
+   if(gistId){
+    localStorage.setItem('ghGist',gistId);
+    /* устройство новое и своих правок ещё нет — забираем данные из облака, а не затираем их */
+    if(!S.savedAt){ghPull();return;}
+   }
+  }
   ghSt('…','#eab308');
   const body={description:'Данные дашборда',public:false,files:{'dashboard-data.json':{content:JSON.stringify(S)}}};
   let res=gistId
@@ -231,6 +221,31 @@ async function ghPull(){
   S=d;repair();save();location.reload();
  }catch(e){errShow('GitHub',e);}
 }
+/* автосинхронизация: если в облаке данные новее — подтягиваем их сами */
+async function ghAutoSync(){
+ const tok=localStorage.getItem('ghTok'),gistId=localStorage.getItem('ghGist');
+ if(!tok||!gistId)return;
+ try{
+  ghSt('…','#eab308');
+  const res=await fetch('https://api.github.com/gists/'+gistId,{headers:ghHeaders(tok)});
+  if(!res.ok){ghSt('✕ '+res.status,'#f87171');return;}
+  const j=await res.json();
+  const f=j.files&&j.files['dashboard-data.json'];
+  if(!f){ghSt('✕ нет данных','#f87171');return;}
+  const d=JSON.parse(f.content);
+  if(!d||!d.months)return;
+  const rt=+d.savedAt||0, lt=+S.savedAt||0;
+  if(rt>lt){
+   S=d;repair();
+   localStorage.setItem(KEY,JSON.stringify(S));
+   ghSt('✓ обновлено '+new Date().toLocaleTimeString('ru-RU'),'#4ade80');
+   const cur=($$('.page').find(x=>x.style.display!=='none')||{id:'pg-home'}).id.replace('pg-','');
+   go(cur);
+  }else{
+   ghSt('✓ актуально','#4ade80');
+  }
+ }catch(e){ghSt('✕ сеть','#f87171');}
+}
 function go(p){
  $$('.sb').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
  $$('.page').forEach(x=>x.style.display='none');
@@ -253,6 +268,8 @@ function dayExpList(m){
  return S.expenses.filter(x=>x.d&&x.d.slice(5,7)===String(mi+1).padStart(2,'0')&&x.d.slice(0,4)===String(yr)).sort((a,b)=>a.d<b.d?-1:1);
 }
 function dayExpSum(m){return sum(dayExpList(m),x=>x.sum);}
+/* кредитные платежи, уже учтённые в ежедневных тратах категории «Кредиты», — чтобы не считать их дважды */
+function crDailySum(m){return sum(dayExpList(m),x=>((x.cat||'').trim().toLowerCase()==='кредиты')?x.sum:0);}
 /* напоминания по кредитам: за 5 дней до даты платежа и позже, пока платёж не внесён полностью */
 function crReminders(m){
  const now=new Date();
@@ -275,15 +292,15 @@ function rHome(){
  const m=S.months[S.finM];
  const inc=monthFact(m,'income');
  const fixPay=sum(m.credits,c=>c.pay||0);
- const exp=fixPay+dayExpSum(m);
+ const exp=fixPay+dayExpSum(m)-crDailySum(m);
  const allT=['work','biz','pers'].reduce((n,p)=>n+S.tasks[p].filter(t=>!t.done).length,0);
  const rem=crReminders(m);
  let h='<h1>Главная</h1><div class="cards">';
- h+='<div class="kpi"><div class="lbl">Деньги ('+esc(m.name)+')</div><div class="val">'+fmt(inc-exp)+' ₽</div><div class="sub">доход − платежи − траты</div></div>';
+ h+='<div class="kpi dark"><div class="lbl">Деньги ('+esc(m.name)+')</div><div class="val">'+fmt(inc-exp)+' ₽</div><div class="sub">доход − платежи − траты</div></div>';
  h+='<div class="kpi"><div class="lbl">Доходы</div><div class="val">'+fmt(inc)+' ₽</div></div>';
  h+='<div class="kpi"><div class="lbl">Расходы</div><div class="val">'+fmt(exp)+' ₽</div><div class="sub">платежи + ежедневные траты</div></div>';
  h+='<div class="kpi"><div class="lbl">Незавершённых задач</div><div class="val">'+allT+'</div></div></div>';
- h+='<div class="card" style="border-top-color:'+(rem.some(r=>r.over)?'#ef4444':'#eab308')+'"><b>🔔 Напоминания по кредитам</b>';
+ h+='<div class="card" style="border-left:4px solid '+(rem.some(r=>r.over)?'#dc2626':'#eab308')+'"><b>🔔 Напоминания по кредитам</b>';
  if(!rem.length)h+='<div class="small" style="margin-top:6px">Ближайших платежей нет — всё оплачено или даты ещё далеко.</div>';
  else h+='<div style="margin-top:6px">'+rem.map(r=>'<div style="margin:6px 0">'+(r.over?'🔴':'🟡')+' <b>'+esc(r.name)+'</b> — '+esc(r.dateStr)+' — платёж <b>'+fmt(r.pay)+' ₽</b>'+(r.over?' (просрочен)':' (осталось '+r.days+' дн.)')+'</div>').join('')+'</div>';
  h+='</div>';
@@ -295,7 +312,7 @@ function rHome(){
   const t=isoOf(new Date());
   box.innerHTML=S.habits.map(x=>{
    const on=!!x.marks[t];
-   return '<button class="btn" style="background:'+(on?x.color:'#374151')+';box-shadow:none" onclick="toggleHab('+x.id+')">'+(on?'✓ ':'○ ')+esc(x.name)+'</button>';
+   return '<button class="btn" style="background:'+(on?x.color:'#e9e7e1')+';color:'+(on?'#fff':'#4c4a44')+';box-shadow:none" onclick="toggleHab('+x.id+')">'+(on?'✓ ':'○ ')+esc(x.name)+'</button>';
   }).join(' ');
  }
 }
@@ -376,7 +393,7 @@ function addTaskUnder(p,i){
 function taskRow(p,x,compact){
  const open=!!x._open;
  let h='<tr><td><input type="checkbox" class="chk" '+(x.done?'checked':'')+' onchange="askDone(\''+p+'\',\''+x.id+'\',this.checked)"></td>';
- h+='<td style="'+(x.done?'text-decoration:line-through;color:#6b7280':'')+'"><input class="cell" value="'+esc(x.name)+'" oninput="taskName(\''+p+'\',\''+x.id+'\',this.value)">';
+ h+='<td style="'+(x.done?'text-decoration:line-through;color:#a3a09a':'')+'"><input class="cell" value="'+esc(x.name)+'" oninput="taskName(\''+p+'\',\''+x.id+'\',this.value)">';
  h+='<button class="tab" style="padding:2px 8px;font-size:12px;margin-left:6px" onclick="toggleOpen(\''+p+'\',\''+x.id+'\')">'+(open?'▲ подзадачи ':'▼ подзадачи '+(x.sub?x.sub.length:'')+(x.sub&&x.sub.length?' ('+x.sub.filter(s=>s.done).length+'/'+x.sub.length+')':''))+'</button></td>';
  h+='<td><input class="cell" type="date" value="'+(x.start||'')+'" onchange="taskStart(\''+p+'\',\''+x.id+'\',this.value)"></td>';
  h+='<td><input class="cell" type="date" value="'+(x.due||'')+'" onchange="taskDue(\''+p+'\',\''+x.id+'\',this.value)"></td>';
@@ -387,7 +404,7 @@ function taskRow(p,x,compact){
   (x.sub||[]).forEach((s,si)=>{
    h+='<div style="display:flex;align-items:center;gap:8px;margin:4px 0;margin-left:18px">';
    h+='<input type="checkbox" class="chk" '+(s.done?'checked':'')+' onchange="subToggle(\''+p+'\',\''+x.id+'\','+si+',this.checked)">';
-   h+='<input class="cell" style="flex:1'+(s.done?';text-decoration:line-through;color:#6b7280':'')+'" value="'+esc(s.name)+'" oninput="subName(\''+p+'\',\''+x.id+'\','+si+',this.value)">';
+   h+='<input class="cell" style="flex:1'+(s.done?';text-decoration:line-through;color:#a3a09a':'')+'" value="'+esc(s.name)+'" oninput="subName(\''+p+'\',\''+x.id+'\','+si+',this.value)">';
    h+='<button class="del" onclick="subDel(\''+p+'\',\''+x.id+'\','+si+')">✕</button></div>';
   });
   h+='<div style="display:flex;gap:8px;margin:6px 0 2px 18px">';
@@ -574,7 +591,7 @@ function syncVarCats(m){
  });
  if(ch)save();
 }
-function kpi(lbl,val,sub2){return '<div class="kpi"><div class="lbl">'+lbl+'</div><div class="val">'+fmt(val)+' ₽</div>'+(sub2?'<div class="sub">'+sub2+'</div>':'')+'</div>';}
+function kpi(lbl,val,sub2,dark){return '<div class="kpi'+(dark?' dark':'')+'"><div class="lbl">'+lbl+'</div><div class="val">'+fmt(val)+' ₽</div>'+(sub2?'<div class="sub">'+sub2+'</div>':'')+'</div>';}
 function catExpSum(m,catName){
  const c=(catName||'').trim().toLowerCase();
  return sum(dayExpList(m),x=>((x.cat||'').trim().toLowerCase()===c)?x.sum:0);
@@ -592,10 +609,10 @@ function crTotal(m){
  return sum(m.credits,c=>c.pay||0);
 }
 function finOv(m,box){
- const inc=monthFact(m,'income'),fixPay=crTotal(m),vr=varFactSum(m),sav=monthFact(m,'sav');
+ const inc=monthFact(m,'income'),fixPay=crTotal(m),vr=varFactSum(m)-crDailySum(m),sav=monthFact(m,'sav');
  const pInc=sum(m.income,r=>r.plan),pSav=sum(m.sav,r=>r.plan);
  let h='<div class="cards">';
- h+=kpi('Деньги',inc-fixPay-vr,'доход − платежи − траты');
+ h+=kpi('Деньги',inc-fixPay-vr,'доход − платежи − траты',true);
  h+=kpi('Доходы',inc,'план '+fmt(pInc)+' ₽');
  h+=kpi('Обязательные платежи',fixPay,'сумма платежей по кредитам');
  h+=kpi('Сбережения',sav,'план '+fmt(pSav)+' ₽');
@@ -643,7 +660,7 @@ function tableHTML(m,mi,key,title){
    h+='<td><input class="cell num" value="'+(r.fact||0)+'" onchange="setCellNum('+mi+',\''+key+'\','+i+',\'fact\',this.value)"></td>';
   }
   const diff=(r.plan||0)-fact;
-  h+='<td class="num" style="color:'+(diff>=0?'#4ade80':'#f87171')+'">'+fmt(diff)+'</td>';
+  h+='<td class="num" style="color:'+(diff>=0?'#16a34a':'#dc2626')+'">'+fmt(diff)+'</td>';
   h+='<td class="r"><button class="del" onclick="delRow('+mi+',\''+key+'\','+i+')">✕</button></td></tr>';
  });
  if(isVar){
@@ -651,7 +668,7 @@ function tableHTML(m,mi,key,title){
    const c=(x.cat||'').trim().toLowerCase();
    return c&&rows.some(r=>(r.name||'').trim().toLowerCase()===c)?0:x.sum;
   });
-  if(rest>0)h+='<tr><td><span class="small">Прочее (категории нет в таблице)</span></td><td></td><td class="num">'+fmt(rest)+'</td><td class="num" style="color:#f87171">−'+fmt(rest)+'</td><td></td></tr>';
+  if(rest>0)h+='<tr><td><span class="small">Прочее (категории нет в таблице)</span></td><td></td><td class="num">'+fmt(rest)+'</td><td class="num" style="color:#dc2626">−'+fmt(rest)+'</td><td></td></tr>';
   const totF=varFactSum(m);
   h+='<tr style="font-weight:700"><td>Итого</td><td class="num">'+fmt(sum(rows,r=>r.plan))+'</td><td class="num">'+fmt(totF)+'</td><td class="num">'+fmt(sum(rows,r=>r.plan)-totF)+'</td><td></td></tr>';
  }else{
@@ -672,7 +689,7 @@ function finSv(m,box){
   h+='<tr><td><input class="cell" value="'+esc(r.name)+'" oninput="setSav('+S.finM+','+i+',\'name\',this.value)"></td>';
   h+='<td><input class="cell num" value="'+(r.plan||0)+'" onchange="setSavNum('+S.finM+','+i+',\'plan\',this.value)"></td>';
   h+='<td><input class="cell num" value="'+(r.fact||0)+'" onchange="setSavNum('+S.finM+','+i+',\'fact\',this.value)"></td>';
-  h+='<td class="num" style="color:'+(rest>=0?'#4ade80':'#f87171')+'">'+fmt(rest)+'</td>';
+  h+='<td class="num" style="color:'+(rest>=0?'#16a34a':'#dc2626')+'">'+fmt(rest)+'</td>';
   h+='<td class="r"><button class="del" onclick="delSav('+S.finM+','+i+')">✕</button></td></tr>';
  });
  h+='<tr style="font-weight:700"><td>Итого</td><td class="num">'+fmt(sum(m.sav,r=>r.plan))+'</td><td class="num">'+fmt(sum(m.sav,r=>r.fact))+'</td><td class="num">'+fmt(sum(m.sav,r=>(r.plan||0)-(r.fact||0)))+'</td><td></td></tr>';
@@ -701,13 +718,13 @@ function delMonth(){
  if(!confirm('Удалить месяц «'+S.months[S.finM].name+'»?'))return;
  S.months.splice(S.finM,1);S.finM=Math.min(S.finM,S.months.length-1);save();finRender();
 }
-const CATS=['Продукты','Еда','Транспорт','Кафе','Хозяйство','Здоровье','Прочее'];
+const CATS=['Продукты','Кредиты','Комуналка','Авто','Здоровье','Одежда','Развлечение','Мобильная связь','Инвест Копилка','Детям','Мобильные подписки','Родителям','Озон','Разное','Красота','инвестиции'];
 function finEx(m,box){
  const list=dayExpList(m);
  let h='<div class="card"><b>Добавить трату</b><div class="frow">';
  h+='<input class="f" type="date" id="ex-d" value="'+isoOf(new Date())+'">';
  h+='<input class="f" type="number" id="ex-s" placeholder="Сумма" style="width:110px">';
- h+='<input class="f" list="catl" id="ex-c" placeholder="Категория" style="width:140px">';
+ h+='<input class="f" list="catl" id="ex-c" placeholder="Категория" style="width:160px">';
  h+='<datalist id="catl">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</datalist>';
  h+='<input class="f" id="ex-n" placeholder="Комментарий" style="flex:1;min-width:160px">';
  h+='<button class="btn" onclick="addExp()">Добавить</button></div>';
@@ -715,7 +732,7 @@ function finEx(m,box){
  h+='<div class="card"><b>Траты за '+esc(m.name.toLowerCase())+'</b> <span class="small">— всего '+fmt(sum(list,x=>x.sum))+' ₽</span>';
  if(!list.length)h+='<div class="small" style="margin-top:8px">Трат пока нет.</div>';
  else{
-  h+='<table class="t" style="margin-top:8px"><tr><th style="width:110px">Дата</th><th class="r" style="width:100px">Сумма</th><th style="width:120px">Категория</th><th>Комментарий</th><th class="r" style="width:30px"></th></tr>';
+  h+='<table class="t" style="margin-top:8px"><tr><th style="width:110px">Дата</th><th class="r" style="width:100px">Сумма</th><th style="width:140px">Категория</th><th>Комментарий</th><th class="r" style="width:30px"></th></tr>';
   list.forEach(x=>{
    const gi=S.expenses.indexOf(x);
    h+='<tr><td>'+esc(x.d)+'</td><td class="num">'+fmt(x.sum)+' ₽</td><td><input class="cell" value="'+esc(x.cat||'')+'" oninput="S.expenses['+gi+'].cat=this.value;save()" onchange="finBody()"></td><td><input class="cell" value="'+esc(x.note||'')+'" oninput="S.expenses['+gi+'].note=this.value;save()"></td><td class="r"><button class="del" onclick="delExp('+gi+')">✕</button></td></tr>';
@@ -745,16 +762,16 @@ function drawBars(){
  const c=$('#chBars');if(!c)return;
  const ctx=c.getContext('2d');
  ctx.clearRect(0,0,c.width,c.height);
- const data=S.months.map(mm=>monthFact(mm,'income')-crTotal(mm)-varFactSum(mm));
+ const data=S.months.map(mm=>monthFact(mm,'income')-crTotal(mm)-(varFactSum(mm)-crDailySum(mm)));
  const mx=Math.max.apply(null,data.map(x=>Math.abs(x)).concat([1]));
  const W=c.width,H=c.height,pad=40,bw=(W-pad*2)/data.length*0.55;
- ctx.strokeStyle='#2a3441';ctx.beginPath();ctx.moveTo(pad,H/2);ctx.lineTo(W-pad,H/2);ctx.stroke();
+ ctx.strokeStyle='#e3e0d9';ctx.beginPath();ctx.moveTo(pad,H/2);ctx.lineTo(W-pad,H/2);ctx.stroke();
  data.forEach((v,i)=>{
   const x=pad+(W-pad*2)*(i+0.22)/data.length;
   const bh=Math.abs(v)/mx*(H/2-pad);
   ctx.fillStyle=v>=0?'#10b981':'#ef4444';
   if(v>=0)ctx.fillRect(x,H/2-bh,bw,bh);else ctx.fillRect(x,H/2,bw,bh);
-  ctx.fillStyle='#8b95a3';ctx.font='12px Arial';ctx.textAlign='center';
+  ctx.fillStyle='#6b6a64';ctx.font='12px Arial';ctx.textAlign='center';
   ctx.fillText(S.months[i].name,x+bw/2,H-10);
   ctx.fillText(fmt(v),x+bw/2,v>=0?H/2-bh-6:H/2+bh+14);
  });
@@ -766,7 +783,7 @@ function drawPie(m){
  const byCat={};
  dayExpList(m).forEach(x=>{const k=x.cat||'Прочее';byCat[k]=(byCat[k]||0)+x.sum;});
  const items=Object.keys(byCat).map(k=>({k:k,v:byCat[k]})).sort((a,b)=>b.v-a.v);
- if(!items.length){ctx.fillStyle='#8b95a3';ctx.font='14px Arial';ctx.fillText('Трат за месяц пока нет',40,150);return;}
+ if(!items.length){ctx.fillStyle='#9a968c';ctx.font='14px Arial';ctx.fillText('Трат за месяц пока нет',40,150);return;}
  const tot=sum(items,x=>x.v),cx=180,cy=150,r=110;
  let a0=-Math.PI/2;
  items.forEach((x,i)=>{
@@ -777,9 +794,9 @@ function drawPie(m){
  });
  ctx.font='13px Arial';ctx.textAlign='left';
  items.forEach((x,i)=>{
-  const yy=60+i*28;
+  const yy=40+i*24;
   ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];ctx.fillRect(380,yy-10,14,14);
-  ctx.fillStyle='#e7ebf0';ctx.fillText(x.k+' — '+fmt(x.v)+' ₽ ('+Math.round(x.v/tot*100)+'%)',404,yy+2);
+  ctx.fillStyle='#1d1d1f';ctx.fillText(x.k+' — '+fmt(x.v)+' ₽ ('+Math.round(x.v/tot*100)+'%)',404,yy+2);
  });
 }
 /* ===== привычки ===== */
@@ -799,7 +816,7 @@ function habRender(){
    const t=ym+'-'+String(d).padStart(2,'0');
    const on=!!x.marks[t];
    if(on)cnt++;
-   cells+='<div class="hd" style="'+(on?'background:'+x.color+';border-color:'+x.color:'')+'" onclick="habToggle('+hi+',\''+t+'\')">'+d+'</div>';
+   cells+='<div class="hd" style="'+(on?'background:'+x.color+';border-color:'+x.color+';color:#fff':'')+'" onclick="habToggle('+hi+',\''+t+'\')">'+d+'</div>';
   }
   h+='<div class="card"><div class="hhead"><span class="dot" style="background:'+x.color+'"></span><b>'+esc(x.name)+'</b>';
   h+='<span class="small">отмечено дней: '+cnt+'</span><span class="small">серия: '+streak(x)+' 🔥</span>';
@@ -840,6 +857,10 @@ function delHab(hi){
 }
 /* ===== запуск ===== */
 go('home');
+ghAutoSync();
+/* сверяемся с облаком при возврате во вкладку и раз в 5 минут */
+document.addEventListener('visibilitychange',function(){if(!document.hidden)ghAutoSync();});
+setInterval(ghAutoSync,300000);
 </script>
 </body>
 </html>
