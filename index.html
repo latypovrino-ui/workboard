@@ -2,8 +2,8 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Мой дашборд v19</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Мой дашборд v20</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#f3f2ee;color:#1d1d1f}
@@ -58,9 +58,32 @@ input.f::placeholder{color:#b0aca2}
 select.f option{background:#fff}
 .frow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 input[type=checkbox].chk{width:16px;height:16px;cursor:pointer;accent-color:#f97316}
-canvas{max-width:100%;border-radius:12px}
+canvas{max-width:100%;height:auto;border-radius:12px}
 .small{font-size:13px;color:#9a968c}
-@media(max-width:700px){#side{width:58px;border-radius:0}.sb .lbl{display:none}#main{margin-left:58px;padding:18px}#err{left:58px}}
+.card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+html,body{overflow-x:hidden}
+@media(max-width:700px){
+ #side{width:56px;border-radius:0;padding:10px 5px;gap:4px}
+ .sb{padding:9px 2px;border-radius:10px}
+ .sb .ic{font-size:19px}
+ .sb .lbl{display:none}
+ #main{margin-left:56px;padding:14px 12px;max-width:calc(100vw - 56px)}
+ #err{left:56px}
+ h1{font-size:22px}
+ table.t{min-width:580px;font-size:13px}
+ .cell,input.f,select.f{font-size:16px}
+ .cards{grid-template-columns:1fr 1fr}
+ .kpi{padding:12px}
+ .kpi .val{font-size:19px}
+ .card{padding:14px;border-radius:14px}
+ .hd{width:30px;height:30px;font-size:10px}
+ .hgrid{gap:4px}
+ .ghdr{margin-left:0}
+ .glabel{width:90px;font-size:12px}
+ .btn{padding:10px 14px}
+ .mname{font-size:16px;min-width:0}
+}
+@media(max-width:380px){.cards{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
