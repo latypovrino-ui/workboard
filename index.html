@@ -693,6 +693,7 @@ function addCard(){
  save();finBody();
 }
 function delCard(i){S.cards.splice(i,1);save();finBody();}
+function finOv(m,box){
  const dInc=dayIncSum(m);
  const inc=monthFact(m,'income')+dInc,fixPay=crTotal(m),vr=varFactSum(m)-crDailySum(m),sav=monthFact(m,'sav'),cc=ccSpent(m);
  const pInc=sum(m.income,r=>r.plan),pSav=sum(m.sav,r=>r.plan);
