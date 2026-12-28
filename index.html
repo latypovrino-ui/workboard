@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v21</title>
+<title>Мой дашборд v22</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#f3f2ee;color:#1d1d1f}
@@ -700,6 +700,7 @@ function finOv(m,box){
  let h='<div class="cards">';
  h+=kpi('Деньги',inc-fixPay-vr,'доход − платежи − траты',true);
  h+=kpi('Доходы',inc,'план '+fmt(pInc)+' · за дни +'+fmt(dInc)+' ₽');
+ h+=kpi('Всего расходов',fixPay+vr,'платежи '+fmt(fixPay)+' + траты '+fmt(vr));
  h+=kpi('Обязательные платежи',fixPay,'сумма платежей по кредитам');
  h+=kpi('С кредитных карт',cc,'покупки по кредиткам, внутри трат');
  h+=kpi('Сбережения',sav,'план '+fmt(pSav)+' ₽');
@@ -709,7 +710,11 @@ function finOv(m,box){
  h+=tableHTML(m,S.finM,'income','Доходы');
  h+=tableHTML(m,S.finM,'expVar','Переменные расходы');
  h+=tableHTML(m,S.finM,'sav','Сбережения');
+ h+='<div class="card"><b>Расходы и доходы по дням — '+esc(m.name)+'</b><canvas id="ovDays" width="900" height="260"></canvas></div>';
+ h+='<div class="card"><b>Структура расходов — '+esc(m.name)+'</b><canvas id="ovPie" width="900" height="300"></canvas></div>';
  box.innerHTML=h;
+ drawOvDays(m);
+ drawPieInto('ovPie',m);
 }
 function crHTML(m){
  let h='<div class="card"><b>Обязательные платежи (кредиты)</b><table class="t"><tr><th>Банк</th><th style="width:80px">Дата</th><th class="r" style="width:100px">Платёж</th><th class="r" style="width:100px">Оплачено</th><th class="r" style="width:120px">Долг на начало</th><th class="r" style="width:110px">Остаток</th><th class="r" style="width:30px"></th></tr>';
@@ -822,8 +827,11 @@ function finEx(m,box){
  h+='<input class="f" type="number" id="ex-s" placeholder="Сумма" style="width:110px">';
  h+='<input class="f" list="catl" id="ex-c" placeholder="Категория" style="width:150px" oninput="exFormChg()" onchange="exFormChg()">';
  h+='<datalist id="catl">'+CATS.concat(INCCATS).map(c=>'<option>'+c+'</option>').join('')+'</datalist>';
- h+='<select class="f" id="ex-k">'+cardOpts('')+'</select>';
- h+='<select class="f" id="ex-cr" style="display:none">'+m.credits.map(c=>'<option value="'+esc(c.name)+'">Кредит: '+esc(c.name)+'</option>').join('')+'</select>';
+ h+='<select class="f" id="ex-k" onchange="exFormChg()">'+cardOpts('')+'<option value="__new">＋ новая карта…</option></select>';
+ h+='<input class="f" id="ex-knew" placeholder="Название карты" style="display:none;width:150px">';
+ h+='<label class="small" id="ex-kc-l" style="display:none;align-items:center;gap:5px"><input type="checkbox" class="chk" id="ex-kc">кредитная</label>';
+ h+='<select class="f" id="ex-cr" style="display:none">'+m.credits.map(c=>'<option value="'+esc(c.name)+'">Кредит: '+esc(c.name)+'</option>').join('')+'<option value="__new">＋ новый кредит…</option></select>';
+ h+='<input class="f" id="ex-crnew" placeholder="Название кредита" style="display:none;width:150px">';
  h+='<input class="f" id="ex-n" placeholder="Комментарий" style="flex:1;min-width:140px">';
  h+='<button class="btn" onclick="addExp()">Добавить</button></div>';
  h+='<div class="small" style="margin-top:8px">Категория расхода автоматически станет строкой в «Переменных расходах». Если категория «Кредиты» — выберите, какой именно кредит погашен: оплата подтянется в таблицу кредитов и отметит его закрытым.</div></div>';
@@ -854,8 +862,13 @@ function exFilterSet(f){S.exF=f;save();finBody();}
 function exFormChg(){
  const t=$('#ex-t')?$('#ex-t').value:'out';
  const c=$('#ex-c')?$('#ex-c').value.trim().toLowerCase():'';
- const cr=$('#ex-cr');
- if(cr)cr.style.display=(t==='out'&&c==='кредиты'&&cr.options.length)?'':'none';
+ const crOn=(t==='out'&&c==='кредиты');
+ const cr=$('#ex-cr'),crnew=$('#ex-crnew');
+ if(cr)cr.style.display=crOn?'':'none';
+ if(crnew)crnew.style.display=(crOn&&cr&&cr.value==='__new')?'':'none';
+ const k=$('#ex-k'),knew=$('#ex-knew'),kcl=$('#ex-kc-l');
+ if(knew)knew.style.display=(k&&k.value==='__new')?'':'none';
+ if(kcl)kcl.style.display=(k&&k.value==='__new')?'flex':'none';
 }
 function addExp(){
  const d=$('#ex-d')?$('#ex-d').value:'';
@@ -863,9 +876,30 @@ function addExp(){
  const t=$('#ex-t')?$('#ex-t').value:'out';
  const cat=$('#ex-c')?$('#ex-c').value:'';
  if(!d||!s)return;
- const crEl=$('#ex-cr');
- const cr=(t==='out'&&cat.trim().toLowerCase()==='кредиты'&&crEl&&crEl.style.display!=='none')?crEl.value:'';
- S.expenses.push({id:nextId(),d:d,sum:s,type:t,cat:cat,card:$('#ex-k')?$('#ex-k').value:'',cr:cr,note:$('#ex-n')?$('#ex-n').value:''});
+ let card=$('#ex-k')?$('#ex-k').value:'';
+ if(card==='__new'){
+  const kn=$('#ex-knew')?$('#ex-knew').value.trim():'';
+  if(kn){
+   if(!S.cards)S.cards=[];
+   if(!S.cards.some(c=>c.name.toLowerCase()===kn.toLowerCase()))S.cards.push({name:kn,credit:!!($('#ex-kc')&&$('#ex-kc').checked)});
+   card=kn;
+  }else card='';
+ }
+ let cr='';
+ if(t==='out'&&cat.trim().toLowerCase()==='кредиты'){
+  const crEl=$('#ex-cr');
+  if(crEl&&crEl.style.display!=='none'){
+   if(crEl.value==='__new'){
+    const cn=$('#ex-crnew')?$('#ex-crnew').value.trim():'';
+    if(cn){
+     const mm=S.months[S.finM];
+     if(!mm.credits.some(c=>c.name.toLowerCase()===cn.toLowerCase()))mm.credits.push({name:cn,pay:0,paid:0,debtStart:0,due:0});
+     cr=cn;
+    }
+   }else cr=crEl.value;
+  }
+ }
+ S.expenses.push({id:nextId(),d:d,sum:s,type:t,cat:cat,card:card,cr:cr,note:$('#ex-n')?$('#ex-n').value:''});
  save();finBody();
 }
 function delExp(i){S.expenses.splice(i,1);save();finBody();}
@@ -875,7 +909,7 @@ function finCh(m,box){
  h+='<div class="card"><b>Траты по категориям — '+esc(m.name)+'</b><canvas id="chPie" width="900" height="300"></canvas></div>';
  box.innerHTML=h;
  drawBars();
- drawPie(m);
+ drawPieInto('chPie',m);
 }
 function drawBars(){
  const c=$('#chBars');if(!c)return;
@@ -895,8 +929,8 @@ function drawBars(){
   ctx.fillText(fmt(v),x+bw/2,v>=0?H/2-bh-6:H/2+bh+14);
  });
 }
-function drawPie(m){
- const c=$('#chPie');if(!c)return;
+function drawPieInto(id,m){
+ const c=$('#'+id);if(!c)return;
  const ctx=c.getContext('2d');
  ctx.clearRect(0,0,c.width,c.height);
  const byCat={};
@@ -917,6 +951,33 @@ function drawPie(m){
   ctx.fillStyle=PIE_COLORS[i%PIE_COLORS.length];ctx.fillRect(380,yy-10,14,14);
   ctx.fillStyle='#1d1d1f';ctx.fillText(x.k+' — '+fmt(x.v)+' ₽ ('+Math.round(x.v/tot*100)+'%)',404,yy+2);
  });
+}
+function drawOvDays(m){
+ const c=$('#ovDays');if(!c)return;
+ const ctx=c.getContext('2d');
+ ctx.clearRect(0,0,c.width,c.height);
+ const list=dayExpList(m);
+ if(!list.length){ctx.fillStyle='#9a968c';ctx.font='14px Arial';ctx.fillText('Записей за месяц пока нет',40,140);return;}
+ const days={};
+ list.forEach(x=>{if(!days[x.d])days[x.d]={out:0,in:0};if(x.type==='in')days[x.d].in+=x.sum;else days[x.d].out+=x.sum;});
+ const ks=Object.keys(days).sort();
+ const mx=Math.max.apply(null,ks.map(k=>Math.max(days[k].out,days[k].in)).concat([1]));
+ const W=c.width,H=c.height,pad=42;
+ const bw=Math.max(3,(W-pad*2)/ks.length*0.6);
+ ctx.strokeStyle='#e3e0d9';ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+ ks.forEach((k,i)=>{
+  const x=pad+(W-pad*2)*(i+0.2)/ks.length;
+  const o=days[k].out/mx*(H-pad*2),ic=days[k].in/mx*(H-pad*2);
+  if(o>0){ctx.fillStyle='#ef4444';ctx.fillRect(x,H-pad-o,bw,o);}
+  if(ic>0){ctx.fillStyle='#10b981';ctx.fillRect(x,H-pad-ic,bw,ic);}
+ });
+ ctx.fillStyle='#ef4444';ctx.fillRect(pad,10,12,12);
+ ctx.fillStyle='#1d1d1f';ctx.font='12px Arial';ctx.textAlign='left';ctx.fillText('расходы',pad+18,20);
+ ctx.fillStyle='#10b981';ctx.fillRect(pad+90,10,12,12);
+ ctx.fillStyle='#1d1d1f';ctx.fillText('доходы',pad+108,20);
+ ctx.fillStyle='#6b6a64';ctx.font='11px Arial';ctx.textAlign='center';
+ const step=Math.ceil(ks.length/14);
+ ks.forEach((k,i)=>{if(i%step===0)ctx.fillText(k.slice(8),pad+(W-pad*2)*(i+0.2)/ks.length+bw/2,H-14);});
 }
 /* ===== привычки ===== */
 function habRender(){
