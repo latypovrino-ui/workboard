@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v24 · 2027</title>
+<title>Мой дашборд v25 · 2027</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#0e0e11;color:#ececee}
@@ -264,6 +264,7 @@ async function ghPush(silent){
   const j=await res.json();
   localStorage.setItem('ghGist',j.id);
   ghSt('✓ '+new Date().toLocaleTimeString('ru-RU'),'#4ade80');
+  ghPushCal();
   if(!silent)alert('Сохранено в GitHub ✓'+(j.html_url?'\nАдрес хранилища: '+j.html_url:''));
  }catch(e){ghSt('✕ сеть','#f87171');errShow('GitHub',e);}
 }
@@ -697,14 +698,17 @@ function delEvent(i){S.events.splice(i,1);save();rHome();}
 async function icsLink(){
  const gid=localStorage.getItem('ghGist'),tok=localStorage.getItem('ghTok');
  if(!gid||!tok){alert('Сначала включите облако: меню слева → «В GitHub» (нужен токен). После этого календарь сможет подписаться на ссылку.');return;}
+ let repo=localStorage.getItem('ghRepo');
+ if(!repo){repo=(prompt('Имя репозитория с GitHub Pages (например, dashboard):','dashboard')||'').trim();if(!repo)return;localStorage.setItem('ghRepo',repo);}
  try{
   ghSt('…','#eab308');
   const res=await fetch('https://api.github.com/gists/'+gid,{headers:ghHeaders(tok)});
   if(!res.ok)throw new Error('GitHub '+res.status);
   const j=await res.json();
-  const url='https://gist.githubusercontent.com/'+j.owner.login+'/'+gid+'/raw/dashboard-calendar.ics';
+  const login=j.owner.login;
+  const url='https://'+login+'.github.io/'+repo+'/dashboard-calendar.ics';
   try{await navigator.clipboard.writeText(url);}catch(e){}
-  alert('Ссылка для подписки:\n\n'+url+'\n\n(скопирована, если браузер разрешил)\n\nНа iPhone: Настройки → Календарь → Учётные записи → Добавить учётную запись → Другой → Подписной календарь → вставьте ссылку. Задачи с дедлайнами и встречи/звонки будут появляться сами; обновление подписки — с небольшой задержкой (до нескольких часов).');
+  alert('Ссылка для подписки:\n\n'+url+'\n\n(скопирована, если браузер разрешил)\n\nНа iPhone: Настройки → Календарь → Учётные записи → Добавить учётную запись → Другой → Подписной календарь → вставьте ссылку.\n\nФайл лежит в вашем репозитории на GitHub Pages — iPhone берёт его надёжно. Если Safari ещё не открывает ссылку, подождите 1–2 минуты после нажатия «В GitHub» (Pages пересобирается). Подписка обновляется с задержкой до пары часов — это особенность iOS.');
   ghSt('✓ '+new Date().toLocaleTimeString('ru-RU'),'#4ade80');
  }catch(e){errShow('календарь',e);}
 }
@@ -727,6 +731,35 @@ function buildICS(){
  L.push('END:VCALENDAR');
  return L.join('\r\n');
 }
+/* ===== календарь на GitHub Pages (надёжная ссылка для iPhone) ===== */
+async function ghPushCal(){
+ try{
+  const tok=localStorage.getItem('ghTok');if(!tok)return;
+  let repo=localStorage.getItem('ghRepo');
+  if(!repo){repo=(prompt('Календарь будет храниться в репозитории с GitHub Pages. Введите его имя (например, dashboard):','dashboard')||'').trim();if(!repo)return;localStorage.setItem('ghRepo',repo);}
+  const u=await fetch('https://api.github.com/user',{headers:ghHeaders(tok)});
+  if(!u.ok)return;
+  const un=(await u.json()).login;
+  const r=await fetch('https://api.github.com/repos/'+un+'/'+repo,{headers:ghHeaders(tok)});
+  if(!r.ok)return;
+  const rb=await r.json();
+  const branch=rb.default_branch||'main';
+  const api='https://api.github.com/repos/'+un+'/'+repo+'/contents/dashboard-calendar.ics';
+  let sha=null;
+  const cur=await fetch(api+'?ref='+branch,{headers:ghHeaders(tok)});
+  if(cur.ok){const cj=await cur.json();if(cj.sha)sha=cj.sha;}
+  const body={message:'календарь дашборда',content:btoa(unescape(encodeURIComponent(buildICS()))),branch:branch};
+  if(sha)body.sha=sha;
+  const res=await fetch(api,{method:'PUT',headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(res.status===401||res.status===403||res.status===404){
+   localStorage.removeItem('ghTok');
+   alert('Для календаря нужен токен с правами «gist» и «repo».\n\nСоздайте новый токен: github.com → Settings → Developer settings → Personal access tokens → Tokens classic → Generate new token — с галочками gist и repo.\n\nЗатем нажмите «В GitHub» в меню слева и введите новый токен.');
+   return;
+  }
+  if(res.ok)localStorage.setItem('ghCalOk','1');
+ }catch(e){}
+}
+
 /* ===== разгрузка головы ===== */
 function dumpHTML(){
  let h='<div class="card"><div class="hhead"><span style="font-size:20px">🧠</span><b>Разгрузка головы</b><span class="small">— забрать, позвонить, купить…</span></div>';
