@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v20</title>
+<title>Мой дашборд v21</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#f3f2ee;color:#1d1d1f}
@@ -85,6 +85,7 @@ html,body{overflow-x:hidden}
 }
 @media(max-width:380px){.cards{grid-template-columns:1fr}}
 </style>
+<base target="_blank">
 </head>
 <body>
 <div id="side">
@@ -135,6 +136,7 @@ const KEY='aliceDashV18';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
 if(!S||!S.months)S=defaults();
+const DEFAULT_CARDS=[{name:'Альфа',credit:false},{name:'Т Банк',credit:false},{name:'Совком',credit:false},{name:'Наличные',credit:false},{name:'Кредитные',credit:true}];
 function repair(){
  ['work','biz','pers'].forEach(p=>{
   if(!S.projects)S.projects={};
@@ -156,6 +158,18 @@ function repair(){
  if(!Array.isArray(S.expenses))S.expenses=[];
  if(!Array.isArray(S.habits))S.habits=[];
  S.expenses.forEach(x=>{x.id=x.id||nextId();x.sum=+x.sum||0;});
+ if(!Array.isArray(S.cards)||!S.cards.length)S.cards=JSON.parse(JSON.stringify(DEFAULT_CARDS));
+ S.expenses.forEach(x=>{
+  if(x.type!=='in')x.type='out';
+  if(x.card==null){
+   x.card='';
+   const nt=(x.note||''),pp=nt.indexOf('·');
+   if(pp>0){
+    const pre=nt.slice(0,pp).trim();
+    if((S.cards||[]).some(k=>k.name.toLowerCase()===pre.toLowerCase()))x.card=pre;
+   }
+  }
+ });
  S.habits.forEach(x=>{x.id=x.id||Date.now();x.marks=x.marks||{};});
  /* даты платежей у кредитов */
  S.months.forEach(mm=>{if(Array.isArray(mm.credits))mm.credits.forEach(c=>{c.due=+c.due||0;});});
@@ -292,7 +306,24 @@ function dayExpList(m){
 }
 function dayExpSum(m){return sum(dayExpList(m),x=>x.sum);}
 /* кредитные платежи, уже учтённые в ежедневных тратах категории «Кредиты», — чтобы не считать их дважды */
-function crDailySum(m){return sum(dayExpList(m),x=>((x.cat||'').trim().toLowerCase()==='кредиты')?x.sum:0);}
+function crDailySum(m){return sum(dayExpList(m),x=>(x.type!=='in'&&(x.cat||'').trim().toLowerCase()==='кредиты')?x.sum:0);}
+function dayIncSum(m){return sum(dayExpList(m),x=>x.type==='in'?x.sum:0);}
+function dayOutSum(m){return sum(dayExpList(m),x=>x.type!=='in'?x.sum:0);}
+function isCreditCard(name){const c=(S.cards||[]).find(k=>k.name===name);return !!(c&&c.credit);}
+function ccSpent(m){return sum(dayExpList(m),x=>x.type!=='in'&&isCreditCard(x.card)?x.sum:0);}
+function crDailyMatch(m,x){
+ if(x.type==='in')return '';
+ if((x.cat||'').trim().toLowerCase()!=='кредиты')return '';
+ if(x.cr)return x.cr;
+ const nt=(x.note||'').toLowerCase();
+ const c=(m.credits||[]).find(c=>c.name&&c.name.length>3&&nt.indexOf(c.name.toLowerCase())>=0);
+ return c?c.name:'';
+}
+function autoCrPaid(m,cname){
+ const n=(cname||'').trim().toLowerCase();
+ if(!n)return 0;
+ return sum(dayExpList(m),x=>crDailyMatch(m,x).trim().toLowerCase()===n?x.sum:0);
+}
 /* напоминания по кредитам: за 5 дней до даты платежа и позже, пока платёж не внесён полностью */
 function crReminders(m){
  const now=new Date();
@@ -313,9 +344,9 @@ function crReminders(m){
 }
 function rHome(){
  const m=S.months[S.finM];
- const inc=monthFact(m,'income');
+ const inc=monthFact(m,'income')+dayIncSum(m);
  const fixPay=sum(m.credits,c=>c.pay||0);
- const exp=fixPay+dayExpSum(m)-crDailySum(m);
+ const exp=fixPay+dayOutSum(m)-crDailySum(m);
  const allT=['work','biz','pers'].reduce((n,p)=>n+S.tasks[p].filter(t=>!t.done).length,0);
  const rem=crReminders(m);
  let h='<h1>Главная</h1><div class="cards">';
@@ -584,7 +615,7 @@ function finRender(){
  h+='<div class="mrow"><button class="btn gray" onclick="mvMonth(-1)">‹</button><span class="mname">'+esc(m.name)+'</span><button class="btn gray" onclick="mvMonth(1)">›</button>';
  h+='<select class="f" onchange="pickMonth(this.value)">'+S.months.map((x,i)=>'<option value="'+i+'" '+(i===S.finM?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>';
  h+='<button class="btn" onclick="addMonth()">+ месяц (с переносом)</button><button class="btn red" onclick="delMonth()">Удалить месяц</button></div>';
- h+='<div class="tabs">'+[['ov','Обзор'],['cr','Кредиты и долги'],['ex','Ежедневные траты'],['sv','Сбережения'],['ch','Графики']].map(t=>'<button class="tab'+(S.finTab===t[0]?' on':'')+'" onclick="finSub(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
+ h+='<div class="tabs">'+[['ov','Обзор'],['cr','Кредиты и долги'],['ex','Расходы и доходы'],['sv','Сбережения'],['ch','Графики']].map(t=>'<button class="tab'+(S.finTab===t[0]?' on':'')+'" onclick="finSub(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div>';
  h+='<div id="fin-body"></div>';
  $('#pg-fin').innerHTML=h;
  try{finBody();}catch(e){errShow('финансы',e);}
@@ -605,6 +636,7 @@ function syncVarCats(m){
  const have=m.expVar.map(r=>(r.name||'').trim().toLowerCase());
  let ch=false;
  dayExpList(m).forEach(x=>{
+  if(x.type==='in')return;
   const c=(x.cat||'').trim();
   if(c&&have.indexOf(c.toLowerCase())<0){
    m.expVar.push(mkRow(c,0,0));
@@ -617,12 +649,13 @@ function syncVarCats(m){
 function kpi(lbl,val,sub2,dark){return '<div class="kpi'+(dark?' dark':'')+'"><div class="lbl">'+lbl+'</div><div class="val">'+fmt(val)+' ₽</div>'+(sub2?'<div class="sub">'+sub2+'</div>':'')+'</div>';}
 function catExpSum(m,catName){
  const c=(catName||'').trim().toLowerCase();
- return sum(dayExpList(m),x=>((x.cat||'').trim().toLowerCase()===c)?x.sum:0);
+ return sum(dayExpList(m),x=>((x.type!=='in')&&(x.cat||'').trim().toLowerCase()===c)?x.sum:0);
 }
 function varFactSum(m){
  let matched=0;
  m.expVar.forEach(r=>{matched+=catExpSum(m,r.name);});
  const leftover=sum(dayExpList(m),x=>{
+  if(x.type==='in')return 0;
   const c=(x.cat||'').trim().toLowerCase();
   return c&&m.expVar.some(r=>(r.name||'').trim().toLowerCase()===c)?0:x.sum;
  });
@@ -631,15 +664,46 @@ function varFactSum(m){
 function crTotal(m){
  return sum(m.credits,c=>c.pay||0);
 }
-function finOv(m,box){
- const inc=monthFact(m,'income'),fixPay=crTotal(m),vr=varFactSum(m)-crDailySum(m),sav=monthFact(m,'sav');
+function cardsHTML(m){
+ const by={};
+ (S.cards||[]).forEach(c=>{by[c.name]={out:0,in:0};});
+ dayExpList(m).forEach(x=>{
+  const k=x.card||'—';
+  if(!by[k])by[k]={out:0,in:0};
+  if(x.type==='in')by[k].in+=x.sum;else by[k].out+=x.sum;
+ });
+ const names=Object.keys(by);
+ let totO=0,totI=0;
+ let h='<div class="card"><b>Карты — '+esc(m.name)+'</b><table class="t" style="margin-top:8px"><tr><th>Карта</th><th class="r" style="width:120px">Расход</th><th class="r" style="width:120px">Доход</th><th class="r" style="width:120px">Итог</th></tr>';
+ names.forEach(n=>{
+  const o=by[n].out,i2=by[n].in;
+  totO+=o;totI+=i2;
+  const ci=(S.cards||[]).findIndex(c=>c.name===n);
+  h+='<tr><td>'+esc(n)+(isCreditCard(n)?' <span class="small" style="color:#a855f7">кредитная</span>':'')+(ci>=0?' <button class="del" title="удалить карту" onclick="delCard('+ci+')">✕</button>':'')+'</td><td class="num" style="color:#dc2626">'+fmt(o)+' ₽</td><td class="num" style="color:#16a34a">'+fmt(i2)+' ₽</td><td class="num"><b>'+fmt(i2-o)+' ₽</b></td></tr>';
+ });
+ h+='<tr style="font-weight:700"><td>Итого</td><td class="num">'+fmt(totO)+' ₽</td><td class="num">'+fmt(totI)+' ₽</td><td class="num">'+fmt(totI-totO)+' ₽</td></tr>';
+ h+='</table><div class="frow"><input class="f" id="nc-name" placeholder="Новая карта / наличные" style="min-width:180px"><label class="small" style="display:flex;align-items:center;gap:5px"><input type="checkbox" class="chk" id="nc-credit">кредитная</label><button class="btn" onclick="addCard()">+ карта</button></div></div>';
+ return h;
+}
+function addCard(){
+ const n=$('#nc-name')?$('#nc-name').value.trim():'';
+ if(!n)return;
+ if(!S.cards)S.cards=[];
+ if(!S.cards.some(c=>c.name.toLowerCase()===n.toLowerCase()))S.cards.push({name:n,credit:!!($('#nc-credit')&&$('#nc-credit').checked)});
+ save();finBody();
+}
+function delCard(i){S.cards.splice(i,1);save();finBody();}
+ const dInc=dayIncSum(m);
+ const inc=monthFact(m,'income')+dInc,fixPay=crTotal(m),vr=varFactSum(m)-crDailySum(m),sav=monthFact(m,'sav'),cc=ccSpent(m);
  const pInc=sum(m.income,r=>r.plan),pSav=sum(m.sav,r=>r.plan);
  let h='<div class="cards">';
  h+=kpi('Деньги',inc-fixPay-vr,'доход − платежи − траты',true);
- h+=kpi('Доходы',inc,'план '+fmt(pInc)+' ₽');
+ h+=kpi('Доходы',inc,'план '+fmt(pInc)+' · за дни +'+fmt(dInc)+' ₽');
  h+=kpi('Обязательные платежи',fixPay,'сумма платежей по кредитам');
+ h+=kpi('С кредитных карт',cc,'покупки по кредиткам, внутри трат');
  h+=kpi('Сбережения',sav,'план '+fmt(pSav)+' ₽');
  h+='</div>';
+ h+=cardsHTML(m);
  h+=crHTML(m);
  h+=tableHTML(m,S.finM,'income','Доходы');
  h+=tableHTML(m,S.finM,'expVar','Переменные расходы');
@@ -649,8 +713,11 @@ function finOv(m,box){
 function crHTML(m){
  let h='<div class="card"><b>Обязательные платежи (кредиты)</b><table class="t"><tr><th>Банк</th><th style="width:80px">Дата</th><th class="r" style="width:100px">Платёж</th><th class="r" style="width:100px">Оплачено</th><th class="r" style="width:120px">Долг на начало</th><th class="r" style="width:110px">Остаток</th><th class="r" style="width:30px"></th></tr>';
  m.credits.forEach((c,i)=>{
-  const rest=Math.max(0,(c.debtStart||0)-(c.paid||0));
-  h+='<tr><td><input class="cell" value="'+esc(c.name)+'" oninput="setCr('+S.finM+','+i+',\'name\',this.value)"></td>';
+  const auto=autoCrPaid(m,c.name);
+  const eff=(c.paid||0)+auto;
+  const rest=Math.max(0,(c.debtStart||0)-eff);
+  const closed=(c.pay>0&&eff>=c.pay);
+  h+='<tr><td><input class="cell" value="'+esc(c.name)+'" oninput="setCr('+S.finM+','+i+',\'name\',this.value)">'+(closed?' <span class="small" style="color:#16a34a;font-weight:700">✓ закрыт</span>':(auto>0?' <span class="small" style="color:#b45309">авто +'+fmt(auto)+' ₽</span>':''))+'</td>';
   h+='<td><input class="cell" type="number" min="1" max="31" placeholder="день" value="'+(c.due||'')+'" onchange="setCrNum('+S.finM+','+i+',\'due\',this.value)"></td>';
   h+='<td><input class="cell num" value="'+(c.pay||0)+'" onchange="setCrNum('+S.finM+','+i+',\'pay\',this.value)"></td>';
   h+='<td><input class="cell num" value="'+(c.paid||0)+'" onchange="setCrNum('+S.finM+','+i+',\'paid\',this.value)"></td>';
@@ -658,10 +725,11 @@ function crHTML(m){
   h+='<td class="num"><b>'+fmt(rest)+'</b></td>';
   h+='<td class="r"><button class="del" onclick="delCr('+S.finM+','+i+')">✕</button></td></tr>';
  });
- const tot=f=>sum(m.credits,c=>c[f]||0);
- const totRest=sum(m.credits,c=>Math.max(0,(c.debtStart||0)-(c.paid||0)));
+ const tot=f=>sum(m.credits,c=>(f==='paid')?((c.paid||0)+autoCrPaid(m,c.name)):(c[f]||0));
+ const totRest=sum(m.credits,c=>Math.max(0,(c.debtStart||0)-(c.paid||0)-autoCrPaid(m,c.name)));
  h+='<tr style="font-weight:700"><td>Итого</td><td></td><td class="num">'+fmt(tot('pay'))+'</td><td class="num">'+fmt(tot('paid'))+'</td><td class="num">'+fmt(tot('debtStart'))+'</td><td class="num">'+fmt(totRest)+'</td><td></td></tr>';
  h+='</table><button class="btn" onclick="addCr('+S.finM+')">+ добавить кредит</button>';
+ h+='<div class="small" style="margin-top:8px">Покупки с кредитных карт за месяц: <b>'+fmt(ccSpent(m))+' ₽</b> — расход по кредиту, уже учтён внутри трат.</div>';
  if(!m.credits.length)h+='<div class="small" style="margin-top:8px">Кредитов пока нет — добавьте первый кнопкой выше.</div>';
  h+='</div>';
  return h;
@@ -688,6 +756,7 @@ function tableHTML(m,mi,key,title){
  });
  if(isVar){
   const rest=sum(dayExpList(m),x=>{
+   if(x.type==='in')return 0;
    const c=(x.cat||'').trim().toLowerCase();
    return c&&rows.some(r=>(r.name||'').trim().toLowerCase()===c)?0:x.sum;
   });
@@ -742,34 +811,60 @@ function delMonth(){
  S.months.splice(S.finM,1);S.finM=Math.min(S.finM,S.months.length-1);save();finRender();
 }
 const CATS=['Продукты','Кредиты','Комуналка','Авто','Здоровье','Одежда','Развлечение','Мобильная связь','Инвест Копилка','Детям','Мобильные подписки','Родителям','Озон','Разное','Красота','инвестиции'];
+const INCCATS=['Зарплата','Аванс','Бизнес','Декретные','Остаток','Возврат','Прочее'];
 function finEx(m,box){
- const list=dayExpList(m);
- let h='<div class="card"><b>Добавить трату</b><div class="frow">';
+ const list=dayExpList(m).slice().reverse();
+ const outs=list.filter(x=>x.type!=='in'),incs=list.filter(x=>x.type==='in');
+ let h='<div class="card"><b>Добавить запись</b><div class="frow">';
  h+='<input class="f" type="date" id="ex-d" value="'+isoOf(new Date())+'">';
+ h+='<select class="f" id="ex-t" onchange="exFormChg()"><option value="out">Расход</option><option value="in">Доход</option></select>';
  h+='<input class="f" type="number" id="ex-s" placeholder="Сумма" style="width:110px">';
- h+='<input class="f" list="catl" id="ex-c" placeholder="Категория" style="width:160px">';
- h+='<datalist id="catl">'+CATS.map(c=>'<option>'+c+'</option>').join('')+'</datalist>';
- h+='<input class="f" id="ex-n" placeholder="Комментарий" style="flex:1;min-width:160px">';
+ h+='<input class="f" list="catl" id="ex-c" placeholder="Категория" style="width:150px" oninput="exFormChg()" onchange="exFormChg()">';
+ h+='<datalist id="catl">'+CATS.concat(INCCATS).map(c=>'<option>'+c+'</option>').join('')+'</datalist>';
+ h+='<select class="f" id="ex-k">'+cardOpts('')+'</select>';
+ h+='<select class="f" id="ex-cr" style="display:none">'+m.credits.map(c=>'<option value="'+esc(c.name)+'">Кредит: '+esc(c.name)+'</option>').join('')+'</select>';
+ h+='<input class="f" id="ex-n" placeholder="Комментарий" style="flex:1;min-width:140px">';
  h+='<button class="btn" onclick="addExp()">Добавить</button></div>';
- h+='<div class="small" style="margin-top:8px">Категория автоматически станет строкой в «Переменных расходах». Для совпадения пишите её одинаково каждый раз, регистр не важен.</div></div>';
- h+='<div class="card"><b>Траты за '+esc(m.name.toLowerCase())+'</b> <span class="small">— всего '+fmt(sum(list,x=>x.sum))+' ₽</span>';
- if(!list.length)h+='<div class="small" style="margin-top:8px">Трат пока нет.</div>';
+ h+='<div class="small" style="margin-top:8px">Категория расхода автоматически станет строкой в «Переменных расходах». Если категория «Кредиты» — выберите, какой именно кредит погашен: оплата подтянется в таблицу кредитов и отметит его закрытым.</div></div>';
+ h+='<div class="tabs"><button class="tab'+(!S.exF?' on':'')+'" onclick="exFilterSet(\'\')">Все</button><button class="tab'+(S.exF==='out'?' on':'')+'" onclick="exFilterSet(\'out\')">Расходы</button><button class="tab'+(S.exF==='in'?' on':'')+'" onclick="exFilterSet(\'in\')">Доходы</button></div>';
+ const f=list.filter(x=>!S.exF||(S.exF==='in'?x.type==='in':x.type!=='in'));
+ h+='<div class="card"><b>Расходы и доходы за '+esc(m.name.toLowerCase())+'</b> <span class="small">— расходов '+fmt(sum(outs,x=>x.sum))+' ₽ · доходов '+fmt(sum(incs,x=>x.sum))+' ₽</span>';
+ if(!f.length)h+='<div class="small" style="margin-top:8px">Записей пока нет.</div>';
  else{
-  h+='<table class="t" style="margin-top:8px"><tr><th style="width:110px">Дата</th><th class="r" style="width:100px">Сумма</th><th style="width:140px">Категория</th><th>Комментарий</th><th class="r" style="width:30px"></th></tr>';
-  list.forEach(x=>{
+  h+='<table class="t" style="margin-top:8px"><tr><th style="width:110px">Дата</th><th style="width:90px">Тип</th><th class="r" style="width:110px">Сумма</th><th style="width:130px">Категория</th><th style="width:130px">Карта</th><th>Комментарий</th><th class="r" style="width:30px"></th></tr>';
+  f.forEach(x=>{
    const gi=S.expenses.indexOf(x);
-   h+='<tr><td>'+esc(x.d)+'</td><td class="num">'+fmt(x.sum)+' ₽</td><td><input class="cell" value="'+esc(x.cat||'')+'" oninput="S.expenses['+gi+'].cat=this.value;save()" onchange="finBody()"></td><td><input class="cell" value="'+esc(x.note||'')+'" oninput="S.expenses['+gi+'].note=this.value;save()"></td><td class="r"><button class="del" onclick="delExp('+gi+')">✕</button></td></tr>';
+   const inc=x.type==='in';
+   h+='<tr><td>'+esc(x.d)+'</td><td class="small" style="color:'+(inc?'#16a34a':'#dc2626')+';font-weight:700">'+(inc?'Доход':'Расход')+'</td><td class="num" style="color:'+(inc?'#16a34a':'#dc2626')+';font-weight:700">'+(inc?'+':'−')+fmt(x.sum)+' ₽</td>';
+   h+='<td><input class="cell" value="'+esc(x.cat||'')+'" oninput="S.expenses['+gi+'].cat=this.value;save()" onchange="finBody()"></td>';
+   h+='<td><select class="f" style="width:100%" onchange="S.expenses['+gi+'].card=this.value;save()">'+cardOpts(x.card||'')+'</select></td>';
+   h+='<td><input class="cell" value="'+esc(x.note||'')+'" oninput="S.expenses['+gi+'].note=this.value;save()"></td>';
+   h+='<td class="r"><button class="del" onclick="delExp('+gi+')">✕</button></td></tr>';
   });
   h+='</table>';
  }
  h+='</div>';
  box.innerHTML=h;
 }
+function cardOpts(sel){
+ return '<option value="">— карта —</option>'+(S.cards||[]).map(c=>'<option value="'+esc(c.name)+'"'+(c.name===sel?' selected':'')+'>'+esc(c.name)+(c.credit?' (кредит.)':'')+'</option>').join('');
+}
+function exFilterSet(f){S.exF=f;save();finBody();}
+function exFormChg(){
+ const t=$('#ex-t')?$('#ex-t').value:'out';
+ const c=$('#ex-c')?$('#ex-c').value.trim().toLowerCase():'';
+ const cr=$('#ex-cr');
+ if(cr)cr.style.display=(t==='out'&&c==='кредиты'&&cr.options.length)?'':'none';
+}
 function addExp(){
  const d=$('#ex-d')?$('#ex-d').value:'';
  const s=parseFloat(String($('#ex-s')?$('#ex-s').value:'').replace(',','.'))||0;
+ const t=$('#ex-t')?$('#ex-t').value:'out';
+ const cat=$('#ex-c')?$('#ex-c').value:'';
  if(!d||!s)return;
- S.expenses.push({id:nextId(),d:d,sum:s,cat:$('#ex-c')?$('#ex-c').value:'',note:$('#ex-n')?$('#ex-n').value:''});
+ const crEl=$('#ex-cr');
+ const cr=(t==='out'&&cat.trim().toLowerCase()==='кредиты'&&crEl&&crEl.style.display!=='none')?crEl.value:'';
+ S.expenses.push({id:nextId(),d:d,sum:s,type:t,cat:cat,card:$('#ex-k')?$('#ex-k').value:'',cr:cr,note:$('#ex-n')?$('#ex-n').value:''});
  save();finBody();
 }
 function delExp(i){S.expenses.splice(i,1);save();finBody();}
@@ -785,7 +880,7 @@ function drawBars(){
  const c=$('#chBars');if(!c)return;
  const ctx=c.getContext('2d');
  ctx.clearRect(0,0,c.width,c.height);
- const data=S.months.map(mm=>monthFact(mm,'income')-crTotal(mm)-(varFactSum(mm)-crDailySum(mm)));
+ const data=S.months.map(mm=>monthFact(mm,'income')+dayIncSum(mm)-crTotal(mm)-(varFactSum(mm)-crDailySum(mm)));
  const mx=Math.max.apply(null,data.map(x=>Math.abs(x)).concat([1]));
  const W=c.width,H=c.height,pad=40,bw=(W-pad*2)/data.length*0.55;
  ctx.strokeStyle='#e3e0d9';ctx.beginPath();ctx.moveTo(pad,H/2);ctx.lineTo(W-pad,H/2);ctx.stroke();
@@ -804,7 +899,7 @@ function drawPie(m){
  const ctx=c.getContext('2d');
  ctx.clearRect(0,0,c.width,c.height);
  const byCat={};
- dayExpList(m).forEach(x=>{const k=x.cat||'Прочее';byCat[k]=(byCat[k]||0)+x.sum;});
+ dayExpList(m).forEach(x=>{if(x.type==='in')return;const k=x.cat||'Прочее';byCat[k]=(byCat[k]||0)+x.sum;});
  const items=Object.keys(byCat).map(k=>({k:k,v:byCat[k]})).sort((a,b)=>b.v-a.v);
  if(!items.length){ctx.fillStyle='#9a968c';ctx.font='14px Arial';ctx.fillText('Трат за месяц пока нет',40,150);return;}
  const tot=sum(items,x=>x.v),cx=180,cy=150,r=110;
