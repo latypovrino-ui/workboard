@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v26 · 2027</title>
+<title>Мой дашборд v27 · 2027</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#0e0e11;color:#ececee}
@@ -1179,7 +1179,19 @@ function addExp(){
   }
  }
  S.expenses.push({id:nextId(),d:d,sum:s,type:t,cat:cat,card:card,cr:cr,note:$('#ex-n')?$('#ex-n').value:''});
- save();finBody();
+ const mi=+d.slice(5,7)-1;
+ const mname=MONTHS[mi];
+ let idx=S.months.findIndex(mm=>mm.name===mname);
+ if(idx<0){
+  const nm=JSON.parse(JSON.stringify(S.months[S.months.length-1]));
+  nm.name=mname;
+  nm.credits.forEach(c=>{c.debtStart=Math.max(0,(c.debtStart||0)-(c.paid||0));c.paid=0;});
+  ['income','expFix','expVar','sav'].forEach(k=>nm[k].forEach(r=>{r.fact=0;}));
+  S.months.push(nm);
+  idx=S.months.length-1;
+ }
+ S.finM=idx;
+ save();finRender();
 }
 function delExp(i){S.expenses.splice(i,1);save();finBody();}
 const PIE_COLORS=['#ff7a1a','#ffa04d','#ffc27d','#e05e00','#c24e00','#ff8f3d','#a63d00','#ffb26b'];
