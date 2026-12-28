@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v27 · 2027</title>
+<title>Мой дашборд v28 · 2027</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#0e0e11;color:#ececee}
@@ -101,6 +101,19 @@ html,body{overflow-x:hidden}
 .hrow2:last-child{border-bottom:none}
 .todayc{width:30px;height:30px;border-radius:50%;border:2px solid #33333b;background:#1a1a20;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;font-size:14px;flex-shrink:0}
 @media(max-width:800px){.duo{grid-template-columns:1fr}.kb{grid-template-columns:1fr}}
+.glass{position:relative;width:56px;height:82px;border:2.5px solid #3a3a44;border-radius:10px 10px 16px 16px;overflow:hidden;background:#1a1a20;flex-shrink:0}
+.gfill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffa04d,#ff7a1a);transition:height .3s}
+.gshine{position:absolute;top:6px;bottom:6px;left:9px;width:6px;border-radius:4px;background:rgba(255,255,255,.12)}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto}
+.omodal{background:#17171c;border:1px solid #2c2c34;border-radius:20px;max-width:640px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.goalbox{background:#141419;border:1px solid #2c2c34;border-radius:14px;padding:12px;margin-bottom:12px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.calhead{font-size:11px;color:#8f8f98;text-align:center;padding:4px 0;text-transform:uppercase}
+.calday{background:#141419;border:1px solid #222228;border-radius:10px;min-height:64px;padding:4px;font-size:11px}
+.calday.today{border-color:#ff7a1a}
+.calnum{font-weight:700;color:#c9c9d2;margin-bottom:3px}
+.caltask{background:rgba(255,122,26,.16);color:#ffa04d;border-radius:6px;padding:1px 4px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.calday{min-height:48px}}
 </style>
 
 </head>
@@ -162,7 +175,7 @@ function repair(){
   if(!S.tasks)S.tasks={};
   if(!Array.isArray(S.tasks[p]))S.tasks[p]=[];
   if(!S.sec)S.sec={};
-  if(['proj','task','gantt','jour'].indexOf(S.sec[p])<0)S.sec[p]='proj';
+  if(['proj','task','gantt','cal','jour'].indexOf(S.sec[p])<0)S.sec[p]='proj';
   S.tasks[p].forEach(x=>{
    x.id=x.id||nextTid();x.done=!!x.done;x.due=x.due||'';x.pr=x.pr||'Средний';x.proj=x.proj||'';
    x.start=x.start||'';x.comment=x.comment||'';x.doneAt=x.doneAt||'';
@@ -194,6 +207,10 @@ function repair(){
  if(!Array.isArray(S.dump))S.dump=[];
  S.dump.forEach(x=>{x.id=x.id||nextTid();x.text=x.text||'';x.done=!!x.done;});
  ['work','biz','pers'].forEach(pp=>{(S.tasks[pp]||[]).forEach(t=>{if(t.status!=='todo'&&t.status!=='work'&&t.status!=='done')t.status=t.done?'done':'todo';});});
+ if(!Array.isArray(S.goals))S.goals=[];
+ S.goals.forEach(x=>{x.id=x.id||nextTid();x.text=x.text||'';if(!Array.isArray(x.steps))x.steps=[];x.steps.forEach(st=>{st.text=st.text||'';st.done=!!st.done;});});
+ if(typeof S.goal2027!=='string')S.goal2027='';
+ if(!S.calM||typeof S.calM!=='object')S.calM={};
  /* даты платежей у кредитов */
  S.months.forEach(mm=>{if(Array.isArray(mm.credits))mm.credits.forEach(c=>{c.due=+c.due||0;});});
  if(S.finTab==null)S.finTab='ov';
@@ -374,21 +391,23 @@ function rHome(){
  const now=new Date();
  const WD=['Воскресенье','Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
  const MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
- const p=dayProg(now);
- let h='<h1>Главная</h1><div class="cards">';
- h+=kpi('Деньги ('+esc(m.name)+')',inc-exp,'доход − платежи − траты',true);
- h+=kpi('Доходы',inc,'за месяц: план + ежедневные');
- h+=kpi('Всего расходов',exp,'платежи '+fmt(fixPay)+' + траты '+fmt(exp-fixPay));
- h+='<div class="kpi" style="display:flex;align-items:center;gap:14px"><div class="ring" style="--p:'+p+'"><div class="ringin"><b>'+p+'%</b></div></div><div><div class="lbl">Прогресс дня</div><div style="font-size:16px;font-weight:800;margin-top:4px">'+WD[now.getDay()]+'</div><div class="sub">'+now.getDate()+' '+MN[now.getMonth()]+' '+now.getFullYear()+'</div></div></div>';
- h+='</div>';
- h+=cardsHTML(m);
+ const dd=dayDone(now);
+ let h='<h1>Главная</h1>';
+ h+='<div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="ring" style="--p:'+dd.pct+'"><div class="ringin"><b>'+dd.pct+'%</b></div></div><div style="flex:1;min-width:180px"><div class="lbl">Прогресс дня</div><div style="font-size:20px;font-weight:800;margin-top:2px">'+WD[now.getDay()]+', '+now.getDate()+' '+MN[now.getMonth()]+'</div><div class="small" style="margin-top:4px">'+(dd.total?('Выполнено дел на сегодня: '+dd.done+' из '+dd.total):'На сегодня ничего не запланировано — показано время дня')+'</div></div></div>';
  h+=upcomingHTML();
  h+='<div class="duo">';
  h+=waterHTML();
  h+=eventsHTML();
  h+='</div>';
  h+=dumpHTML();
+ h+=goalsHTML();
  h+='<div class="card"><div class="hhead"><span style="font-size:20px">✅</span><b>Привычки</b><span class="small">— кружок: сегодня · числа: последние 7 дней</span><button class="tab" style="margin-left:auto" onclick="go(\'hab\')">управление →</button></div>'+habitsRowsHTML()+'</div>';
+ h+='<div class="cards">';
+ h+=kpi('Деньги ('+esc(m.name)+')',inc-exp,'доход − платежи − траты',true);
+ h+=kpi('Доходы',inc,'за месяц: план + ежедневные');
+ h+=kpi('Всего расходов',exp,'платежи '+fmt(fixPay)+' + траты '+fmt(exp-fixPay));
+ h+='</div>';
+ h+=cardsHTML(m);
  const rem=crReminders(m);
  h+='<div class="card" style="border-left:4px solid '+(rem.some(r=>r.over)?'#b3362b':'#ff7a1a')+'"><b>🔔 Напоминания по кредитам</b>';
  if(!rem.length)h+='<div class="small" style="margin-top:6px">Ближайших платежей нет — всё оплачено или даты ещё далеко.</div>';
@@ -405,13 +424,13 @@ function toggleHab(id){
  if($('#pg-hab').style.display!=='none')habRender();
 }
 const SECT={work:'Работа',biz:'Бизнес',pers:'Личное'};
-const SUBTAB={proj:'Проекты',task:'Доска',gantt:'Гант',jour:'Журнал'};
+const SUBTAB={proj:'Проекты',task:'Доска',gantt:'Гант',cal:'Календарь',jour:'Журнал'};
 function rSection(p){
  const doneN=S.tasks[p].filter(t=>t.done).length;
  let h='<h1>'+SECT[p]+'</h1>';
  h+='<div class="small">проектов: '+S.projects[p].length+' · задач: '+S.tasks[p].length+' · в журнале: '+doneN+'</div>';
  h+='<div class="tabs">';
- ['proj','task','gantt','jour'].forEach(t=>{h+='<button class="tab'+(S.sec[p]===t?' on':'')+'" onclick="sub(\''+p+'\',\''+t+'\')">'+SUBTAB[t]+'</button>';});
+ ['proj','task','gantt','cal','jour'].forEach(t=>{h+='<button class="tab'+(S.sec[p]===t?' on':'')+'" onclick="sub(\''+p+'\',\''+t+'\')">'+SUBTAB[t]+'</button>';});
  h+='</div><div id="sec-'+p+'-body"></div>';
  $('#pg-'+p).innerHTML=h;
  try{secBody(p);}catch(e){errShow('раздел '+SECT[p],e);}
@@ -421,6 +440,7 @@ function secBody(p){
  const t=S.sec[p],box=$('#sec-'+p+'-body');
  if(t==='proj')bodyProj(p,box);
  else if(t==='task')bodyBoard(p,box);
+ else if(t==='cal')bodyCal(p,box);
  else if(t==='jour')bodyJour(p,box);
  else bodyGantt(p,box);
 }
@@ -650,20 +670,14 @@ function waterHTML(){
  const t=isoOf(new Date());
  const n=(S.water||{})[t]||0;
  const goal=S.waterGoal||8;
- let h='<div class="card"><div class="hhead"><span style="font-size:24px">💧</span><b>Вода</b><span class="small">сегодня <b style="color:#fff">'+n+'</b> из '+goal+' стаканов</span>';
- h+='<span style="margin-left:auto;display:flex;gap:8px;align-items:center">';
+ const pc=Math.min(100,n/goal*100);
+ let h='<div class="card"><div class="hhead"><div class="glass"><div class="gfill" style="height:'+pc+'%"></div><div class="gshine"></div></div>';
+ h+='<div style="flex:1;min-width:120px"><b>Вода</b><div style="font-size:24px;font-weight:800;margin:2px 0"><span style="color:#fff">'+n+'</span><span class="small"> / '+goal+' стаканов</span></div>';
+ h+='<div class="frow" style="margin-top:4px">';
  h+='<button class="btn gray" style="border-radius:50%;width:38px;height:38px;padding:0;font-size:18px;margin:0" onclick="waterAdd(-1)">−</button>';
  h+='<button class="btn" style="border-radius:50%;width:38px;height:38px;padding:0;font-size:18px;margin:0" onclick="waterAdd(1)">＋</button>';
- h+='</span></div>';
- h+='<div class="gtrack" style="height:16px"><div class="gbar" style="height:16px;width:'+Math.min(100,n/goal*100)+'%"></div></div></div>';
+ h+='</div></div></div></div>';
  return h;
-}
-function waterAdd(d){
- const t=isoOf(new Date());
- if(!S.water)S.water={};
- const n=Math.max(0,((S.water[t]||0)+d));
- if(n)S.water[t]=n;else delete S.water[t];
- save();rHome();
 }
 function eventsHTML(){
  const t=isoOf(new Date());
@@ -718,7 +732,16 @@ function buildICS(){
  ['work','biz','pers'].forEach(p=>{
   (S.tasks[p]||[]).forEach(x=>{
    if(x.done||!x.due)return;
-   L.push('BEGIN:VEVENT','UID:tb-'+x.id+'@touchboard','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+x.due.replace(/-/g,''),'SUMMARY:'+escIcs('Задача: '+x.name+' ('+SECT[p]+')'),'END:VEVENT');
+   const ev=['BEGIN:VEVENT','UID:tb-'+x.id+'@touchboard','DTSTAMP:'+stamp];
+   if(x.start){
+    ev.push('DTSTART;VALUE=DATE:'+x.start.replace(/-/g,''));
+    const e2=new Date(x.due);e2.setDate(e2.getDate()+1);
+    ev.push('DTEND;VALUE=DATE:'+isoOf(e2).replace(/-/g,''));
+   }else{
+    ev.push('DTSTART;VALUE=DATE:'+x.due.replace(/-/g,''));
+   }
+   ev.push('SUMMARY:'+escIcs('Задача: '+x.name+' ('+SECT[p]+')'),'END:VEVENT');
+   L.push.apply(L,ev);
   });
  });
  (S.events||[]).forEach(x=>{
@@ -887,6 +910,175 @@ function kbMove(p,id,st){
  save();secBody(p);
 }
 
+/* ===== прогресс дня по выполненным делам ===== */
+function dayDone(now){
+ const t=isoOf(now);
+ let total=0,done=0;
+ ['work','biz','pers'].forEach(p=>{
+  (S.tasks[p]||[]).forEach(x=>{
+   if(x.due===t||x.start===t||x.doneAt===t){total++;if(x.done&&x.doneAt===t)done++;}
+  });
+ });
+ (S.habits||[]).forEach(h=>{total++;if(h.marks[t])done++;});
+ return {total:total,done:done,pct:total?Math.round(done/total*100):dayProg(now)};
+}
+/* ===== доходы по категориям из ежедневных записей ===== */
+function catIncSum(m,catName){
+ const c=(catName||'').trim().toLowerCase();
+ return sum(dayExpList(m),x=>((x.type==='in')&&(x.cat||'').trim().toLowerCase()===c)?x.sum:0);
+}
+function incFactSum(m){
+ let matched=0;
+ (m.income||[]).forEach(r=>{matched+=catIncSum(m,r.name);});
+ const leftover=sum(dayExpList(m),x=>{
+  if(x.type!=='in')return 0;
+  const c=(x.cat||'').trim().toLowerCase();
+  return c&&(m.income||[]).some(r=>(r.name||'').trim().toLowerCase()===c)?0:x.sum;
+ });
+ return matched+leftover;
+}
+function syncIncCats(m){
+ const have=m.income.map(r=>(r.name||'').trim().toLowerCase());
+ let ch=false;
+ dayExpList(m).forEach(x=>{
+  if(x.type!=='in')return;
+  const c=(x.cat||'').trim();
+  if(c&&have.indexOf(c.toLowerCase())<0){m.income.push(mkRow(c,0,0));have.push(c.toLowerCase());ch=true;}
+ });
+ if(ch)save();
+}
+/* ===== цели 2027 ===== */
+function goalsHTML(){
+ let h='<div class="card"><div class="hhead"><span style="font-size:20px">🎯</span><b>Цели 2027</b>';
+ h+='<button class="tab" style="margin-left:auto" onclick="openGoals()">открыть цели →</button></div>';
+ h+='<input class="cell" style="font-size:17px;font-weight:700" value="'+esc(S.goal2027||'')+'" placeholder="Главная цель на 2027 год…" oninput="S.goal2027=this.value;save()">';
+ if(S.goals&&S.goals.length){
+  const stAll=sum(S.goals,g=>g.steps.length),stDone=sum(S.goals,g=>sum(g.steps,s=>s.done?1:0));
+  h+='<div class="small" style="margin-top:6px">Целей: '+S.goals.length+' · шагов: '+stDone+'/'+stAll+'</div>';
+ }
+ h+='</div>';
+ return h;
+}
+function openGoals(){
+ const old=$('#ovl');if(old&&old.remove)old.remove();
+ const o=document.createElement('div');
+ o.id='ovl';o.className='ovl';o.onclick=function(e){if(e.target===o)closeGoals();};
+ renderGoalsModal(o);
+ document.body.appendChild(o);
+}
+function closeGoals(){const o=$('#ovl');if(o&&o.remove)o.remove();}
+function renderGoalsModal(o){
+ let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Цели 2027</b><button class="del" style="margin-left:auto" onclick="closeGoals()">✕ закрыть</button></div>';
+ h+='<div class="frow"><input class="f" placeholder="Главная цель на 2027" value="'+esc(S.goal2027||'')+'" style="flex:1;min-width:180px" onchange="S.goal2027=this.value;save()"></div>';
+ (S.goals||[]).forEach((g,i)=>{
+  const sd=g.steps.filter(s=>s.done).length;
+  h+='<div class="goalbox"><div class="hhead"><b style="flex:1">Цель '+(i+1)+' · шаги '+sd+'/'+g.steps.length+'</b><button class="del" onclick="gDel('+i+')">✕ удалить цель</button></div>';
+  h+='<input class="cell" style="font-weight:700" value="'+esc(g.text)+'" placeholder="Название цели" oninput="gSetText('+i+',this.value)">';
+  h+='<div style="margin-top:6px">';
+  g.steps.forEach((st,si)=>{
+   h+='<div class="grow" style="margin:3px 0"><input type="checkbox" class="chk" '+(st.done?'checked':'')+' onchange="gStepTog('+i+','+si+')"><span style="flex:1;'+(st.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(st.text)+'</span><button class="del" onclick="gStepDel('+i+','+si+')">✕</button></div>';
+  });
+  h+='<div class="frow"><input class="f" id="gs-'+i+'" placeholder="Шаг к цели…" style="flex:1" onkeydown="if(event.key===\'Enter\')gStepAdd('+i+')"><button class="btn gray" onclick="gStepAdd('+i+')">+ шаг</button></div>';
+  h+='</div></div>';
+ });
+ h+='<div class="frow"><input class="f" id="gl-new" placeholder="Новая цель 2027" style="flex:1;min-width:180px" onkeydown="if(event.key===\'Enter\')gAdd()"><button class="btn" onclick="gAdd()">+ цель</button></div>';
+ h+='<div class="small" style="margin-top:8px">Шаги — маленькие дела, которые ведут к цели. Отмечайте выполненные галочкой.</div>';
+ h+='</div>';
+ o.innerHTML=h;
+}
+function refreshGoals(){const o=$('#ovl');if(o&&o.innerHTML!==undefined&&$('#pg-ovl')){}const ov=document.querySelector?document.querySelector('#ovl'):null;if(ov)renderGoalsModal(ov);if($('#pg-home').style.display!=='none')rHome();}
+function gAdd(){const n=$('#gl-new')?$('#gl-new').value.trim():'';if(!n)return;S.goals.push({id:nextTid(),text:n,steps:[]});save();refreshGoals();}
+function gSetText(i,v){S.goals[i].text=v;save();}
+function gDel(i){if(!confirm('Удалить цель?'))return;S.goals.splice(i,1);save();refreshGoals();}
+function gStepAdd(i){const el=$('#gs-'+i);const n=el?el.value.trim():'';if(!n)return;S.goals[i].steps.push({text:n,done:false});save();refreshGoals();}
+function gStepTog(i,si){const st=S.goals[i].steps[si];st.done=!st.done;save();refreshGoals();}
+function gStepDel(i,si){S.goals[i].steps.splice(si,1);save();refreshGoals();}
+/* ===== календарь месяца в разделах ===== */
+function bodyCal(p,box){
+ if(!S.calM||typeof S.calM!=='object')S.calM={};
+ if(!/^\d{4}-\d{2}$/.test(S.calM[p]||''))S.calM[p]=isoOf(new Date()).slice(0,7);
+ const ym=S.calM[p],parts=ym.split('-').map(Number);
+ const days=new Date(parts[0],parts[1],0).getDate();
+ const startDow=(new Date(parts[0],parts[1]-1,1).getDay()+6)%7;
+ let h='<div class="card"><div class="hhead"><button class="btn gray" onclick="mvCal(\''+p+'\',-1)">‹</button><b>'+esc(MONTHS[parts[1]-1])+' '+parts[0]+'</b><button class="btn gray" onclick="mvCal(\''+p+'\',1)">›</button>';
+ h+='<span class="small" style="margin-left:auto">— задачи по дате начала и дедлайну</span></div>';
+ h+='<div class="calgrid">';
+ ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(w=>{h+='<div class="calhead">'+w+'</div>';});
+ for(let i=0;i<startDow;i++)h+='<div></div>';
+ const today=isoOf(new Date());
+ for(let d=1;d<=days;d++){
+  const ds=ym+'-'+String(d).padStart(2,'0');
+  h+='<div class="calday'+(ds===today?' today':'')+'"><div class="calnum">'+d+'</div>';
+  S.tasks[p].forEach(x=>{
+   if(x.done)return;
+   const on=(x.start&&x.due&&x.start<=ds&&x.due>=ds)||x.due===ds||x.start===ds;
+   if(on)h+='<div class="caltask" title="'+esc(x.name)+'">'+esc(x.name)+'</div>';
+  });
+  h+='</div>';
+ }
+ h+='</div></div>';
+ box.innerHTML=h;
+}
+function mvCal(p,d){
+ let ym=S.calM[p].split('-').map(Number);
+ let m=ym[1]-1+d,y=ym[0];
+ if(m<0){m=11;y--;}
+ if(m>11){m=0;y++;}
+ S.calM[p]=y+'-'+String(m+1).padStart(2,'0');
+ save();secBody(p);
+}
+/* ===== гант (переписан) ===== */
+function bodyGantt(p,box){
+ const pr=S.projects[p].filter(x=>x.start&&x.end);
+ let h='<div class="card"><b>Гант — '+SECT[p]+'</b> <button class="btn" onclick="addProj(\''+p+'\')">+ добавить проект</button>';
+ if(!S.projects[p].length)h+='<div class="small" style="margin-top:8px">Проектов пока нет — добавьте первый кнопкой выше.</div>';
+ else if(!pr.length)h+='<div class="small" style="margin-top:8px">Укажите проектам даты начала и конца на вкладке «Проекты» — диаграмма построится сама.</div>';
+ else{
+  const lo=Math.min.apply(null,pr.map(x=>dateIdx(x.start)));
+  const hi=Math.max.apply(null,pr.map(x=>dateIdx(x.end)));
+  const span=Math.max(1,hi-lo+1);
+  h+='<div style="overflow-x:auto"><div style="min-width:'+Math.max(560,span*24)+'px">';
+  h+='<div class="ghdr" style="margin-left:0">';
+  for(let i=lo;i<=hi;i++){
+   const yy=Math.floor(i/12),mm=(i%12)+1;
+   h+='<span style="flex:none;width:'+(100/span)+'%">'+MONTHS[mm-1].slice(0,3)+' '+String(yy).slice(2)+'</span>';
+  }
+  h+='</div>';
+  pr.forEach(x=>{
+   const a=dateIdx(x.start)-lo,b=dateIdx(x.end)-lo;
+   const pc=function(i){return Math.max(0,Math.min(100,i/span*100));};
+   h+='<div class="grow"><div class="glabel">'+esc(x.name)+'</div><div class="gtrack"><div class="gbar" style="left:'+pc(a)+'%;width:'+Math.max(1.2,pc(b+1)-pc(a))+'%"></div></div></div>';
+  });
+  h+='</div></div>';
+ }
+ h+='</div>';
+ box.innerHTML=h;
+}
+/* ===== новые графики: доходы/расходы по месяцам ===== */
+function drawBars(){
+ const c=$('#chBars');if(!c)return;
+ const ctx=c.getContext('2d');
+ ctx.clearRect(0,0,c.width,c.height);
+ const inc=S.months.map(mm=>monthFact(mm,'income')+dayIncSum(mm));
+ const exp=S.months.map(mm=>crTotal(mm)+(varFactSum(mm)-crDailySum(mm)));
+ const mx=Math.max.apply(null,inc.concat(exp).concat([1]));
+ const W=c.width,H=c.height,pad=42;
+ const gw=(W-pad*2)/Math.max(1,S.months.length);
+ const bw=Math.min(24,gw*0.26);
+ ctx.strokeStyle='#2e2e36';ctx.beginPath();ctx.moveTo(pad,H-pad);ctx.lineTo(W-pad,H-pad);ctx.stroke();
+ ctx.font='11px Arial';ctx.textAlign='center';
+ S.months.forEach((mm,i)=>{
+  const x=pad+gw*i+gw/2;
+  const ih=inc[i]/mx*(H-pad*2),eh=exp[i]/mx*(H-pad*2);
+  ctx.fillStyle='#ff7a1a';ctx.fillRect(x-bw-2,H-pad-ih,bw,ih);
+  ctx.fillStyle='#d96a52';ctx.fillRect(x+2,H-pad-eh,bw,eh);
+  ctx.fillStyle='#8f8f98';ctx.fillText(mm.name,x,H-14);
+ });
+ ctx.textAlign='left';
+ ctx.fillStyle='#ff7a1a';ctx.fillRect(pad,12,12,12);ctx.fillStyle='#ececee';ctx.fillText('доходы',pad+18,22);
+ ctx.fillStyle='#d96a52';ctx.fillRect(pad+92,12,12,12);ctx.fillStyle='#ececee';ctx.fillText('расходы',pad+110,22);
+}
+
 /* ===== финансы ===== */
 function finRender(){
  const m=S.months[S.finM];
@@ -905,6 +1097,7 @@ function finSub(t){S.finTab=t;save();finRender();}
 function finBody(){
  const m=S.months[S.finM],box=$('#fin-body');
  try{syncVarCats(m);}catch(e){}
+ try{syncIncCats(m);}catch(e){}
  if(S.finTab==='ov')finOv(m,box);
  else if(S.finTab==='cr')finCr(m,box);
  else if(S.finTab==='ex')finEx(m,box);
@@ -1024,19 +1217,20 @@ function finCr(m,box){
 }
 function tableHTML(m,mi,key,title){
  const isVar=(key==='expVar');
+ const isInc=(key==='income');
  const rows=m[key];
  let h='<div class="card"><b>'+title+'</b><table class="t"><tr><th>Категория</th><th class="r" style="width:110px">План</th><th class="r" style="width:110px">Факт</th><th class="r" style="width:110px">Остаток</th><th class="r" style="width:30px"></th></tr>';
  rows.forEach((r,i)=>{
-  const fact=isVar?catExpSum(m,r.name):(r.fact||0);
+  const fact=isVar?catExpSum(m,r.name):(isInc?catIncSum(m,r.name):(r.fact||0));
   h+='<tr><td><input class="cell" value="'+esc(r.name)+'" oninput="setCell('+mi+',\''+key+'\','+i+',\'name\',this.value)" onchange="finBody()"></td>';
   h+='<td><input class="cell num" value="'+(r.plan||0)+'" onchange="setCellNum('+mi+',\''+key+'\','+i+',\'plan\',this.value)"></td>';
-  if(isVar){
-   h+='<td class="num" title="считается из ежедневных трат по этой категории">'+fmt(fact)+'</td>';
+  if(isVar||isInc){
+   h+='<td class="num" title="считается из ежедневных записей по этой категории">'+fmt(fact)+'</td>';
   }else{
    h+='<td><input class="cell num" value="'+(r.fact||0)+'" onchange="setCellNum('+mi+',\''+key+'\','+i+',\'fact\',this.value)"></td>';
   }
   const diff=(r.plan||0)-fact;
-  h+='<td class="num" style="color:'+(diff>=0?'#16a34a':'#dc2626')+'">'+fmt(diff)+'</td>';
+  h+='<td class="num" style="color:'+(diff>=0?'#4ade80':'#ff6a5e')+'">'+fmt(diff)+'</td>';
   h+='<td class="r"><button class="del" onclick="delRow('+mi+',\''+key+'\','+i+')">✕</button></td></tr>';
  });
  if(isVar){
@@ -1045,9 +1239,18 @@ function tableHTML(m,mi,key,title){
    const c=(x.cat||'').trim().toLowerCase();
    return c&&rows.some(r=>(r.name||'').trim().toLowerCase()===c)?0:x.sum;
   });
-  if(rest>0)h+='<tr><td><span class="small">Прочее (категории нет в таблице)</span></td><td></td><td class="num">'+fmt(rest)+'</td><td class="num" style="color:#dc2626">−'+fmt(rest)+'</td><td></td></tr>';
+  if(rest>0)h+='<tr><td><span class="small">Прочее (категории нет в таблице)</span></td><td></td><td class="num">'+fmt(rest)+'</td><td class="num" style="color:#ff6a5e">−'+fmt(rest)+'</td><td></td></tr>';
   const totF=varFactSum(m);
   h+='<tr style="font-weight:700"><td>Итого</td><td class="num">'+fmt(sum(rows,r=>r.plan))+'</td><td class="num">'+fmt(totF)+'</td><td class="num">'+fmt(sum(rows,r=>r.plan)-totF)+'</td><td></td></tr>';
+ }else if(isInc){
+  const rest=sum(dayExpList(m),x=>{
+   if(x.type!=='in')return 0;
+   const c=(x.cat||'').trim().toLowerCase();
+   return c&&rows.some(r=>(r.name||'').trim().toLowerCase()===c)?0:x.sum;
+  });
+  if(rest>0)h+='<tr><td><span class="small">Прочие доходы (категории нет в таблице)</span></td><td></td><td class="num">'+fmt(rest)+'</td><td class="num" style="color:#4ade80">+'+fmt(rest)+'</td><td></td></tr>';
+  const totF=incFactSum(m);
+  h+='<tr style="font-weight:700"><td>Итого</td><td class="num">'+fmt(sum(rows,r=>r.plan))+'</td><td class="num">'+fmt(totF)+'</td><td class="num">'+fmt(totF-sum(rows,r=>r.plan))+'</td><td></td></tr>';
  }else{
   h+='<tr style="font-weight:700"><td>Итого</td><td class="num">'+fmt(sum(rows,r=>r.plan))+'</td><td class="num">'+fmt(sum(rows,r=>r.fact))+'</td><td class="num">'+fmt(sum(rows,r=>(r.plan||0)-(r.fact||0)))+'</td><td></td></tr>';
  }
