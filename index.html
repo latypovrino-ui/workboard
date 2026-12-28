@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v28 · 2027</title>
+<title>Мой дашборд v29 · 2027</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#0e0e11;color:#ececee}
@@ -114,6 +114,14 @@ html,body{overflow-x:hidden}
 .calnum{font-weight:700;color:#c9c9d2;margin-bottom:3px}
 .caltask{background:rgba(255,122,26,.16);color:#ffa04d;border-radius:6px;padding:1px 4px;margin:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){.calday{min-height:48px}}
+.goaltree{position:relative;margin-top:10px}
+.gt-main{background:linear-gradient(135deg,#ff7a1a,#e05e00);border-radius:14px;padding:10px 16px;color:#fff;font-weight:800;font-size:15px;margin-bottom:2px}
+.gt-branch{position:relative;margin-top:16px;padding-left:30px}
+.gt-vert{position:absolute;left:11px;top:-16px;bottom:18px;width:2px;background:#33333b}
+.gt-step{display:flex;align-items:center;gap:8px;position:relative;margin:5px 0;padding-left:2px}
+.gt-step::before{content:'';position:absolute;left:-19px;top:50%;width:19px;height:2px;background:#33333b}
+.gt-dot{width:8px;height:8px;border-radius:50%;background:#ff7a1a;position:absolute;left:-23px;top:50%;transform:translateY(-50%)}
+
 </style>
 
 </head>
@@ -485,7 +493,7 @@ function bodyProj(p,box){
  box.innerHTML=h;
 }
 function addTaskUnder(p,i){
- const n=$('#tp-'+p+'-'+i+'-n')?$('#tp-'+p+'-'+i).value.trim():'';
+ const el=$('#tp-'+p+'-'+i);const n=el?el.value.trim():'';
  if(!n)return;
  S.tasks[p].push(mkTask(n,S.projects[p][i].name,'Средний',$('#tp-'+p+'-'+i+'-due')?$('#tp-'+p+'-'+i+'-due').value:'',$('#tp-'+p+'-'+i+'-st')?$('#tp-'+p+'-'+i+'-st').value:''));
  save();secBody(p);
@@ -597,25 +605,6 @@ function journalBack(p,i){
  x.done=false;x.doneAt='';x.comment='';x.status='todo';
  save();secBody(p);
 }
-function bodyGantt(p,box){
- const pr=S.projects[p].filter(x=>x.start&&x.end);
- let h='<div class="card"><b>Гант — '+SECT[p]+'</b> <button class="btn" onclick="addProj(\''+p+'\')">+ добавить проект</button>';
- if(!S.projects[p].length)h+='<div class="small" style="margin-top:8px">Проектов пока нет — добавьте первый кнопкой выше.</div>';
- else if(!pr.length)h+='<div class="small" style="margin-top:8px">Укажите проектам даты начала и конца на вкладке «Проекты» — диаграмма построится сама. Ваши проекты: '+S.projects[p].map(x=>esc(x.name)).join(', ')+'</div>';
- else{
-  const lo=Math.min.apply(null,pr.map(x=>dateIdx(x.start)));
-  const hi=Math.max.apply(null,pr.map(x=>dateIdx(x.end)));
-  const span=hi-lo+1;
-  h+='<div class="ghdr">'+Array.from({length:span},(_,i)=>'<span>'+MONTHS[(lo+i)%12]+'</span>').join('')+'</div>';
-  pr.forEach(x=>{
-   const a=dateIdx(x.start)-lo,b=dateIdx(x.end)-lo;
-   const L=a/span*100,W=(b-a+1)/span*100;
-   h+='<div class="grow"><div class="glabel">'+esc(x.name)+'</div><div class="gtrack"><div class="gbar" style="left:'+L+'%;width:'+W+'%"></div></div></div>';
-  });
- }
- h+='</div>';
- box.innerHTML=h;
-}
 function dateIdx(d){const a=d.split('-').map(Number);return a[0]*12+a[1]-1;}
 function monthIdx(ym){const a=String(ym).split('-').map(Number);return a[0]*12+a[1]-1;}
 function ymFromIdx(i){return Math.floor(i/12)+'-'+String(i%12+1).padStart(2,'0');}
@@ -665,6 +654,12 @@ function fmtD(d){
  if(!d)return '—';
  const a=d.split('-');
  return (+a[2])+' '+['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][(+a[1])-1];
+}
+function waterAdd(n){
+ const t=isoOf(new Date());
+ S.water=S.water||{};
+ S.water[t]=Math.max(0,(S.water[t]||0)+n);
+ save();rHome();
 }
 function waterHTML(){
  const t=isoOf(new Date());
@@ -968,21 +963,22 @@ function openGoals(){
 }
 function closeGoals(){const o=$('#ovl');if(o&&o.remove)o.remove();}
 function renderGoalsModal(o){
- let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Цели 2027</b><button class="del" style="margin-left:auto" onclick="closeGoals()">✕ закрыть</button></div>';
+ let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Карта целей 2027</b><button class="del" style="margin-left:auto" onclick="closeGoals()">✕ закрыть</button></div>';
  h+='<div class="frow"><input class="f" placeholder="Главная цель на 2027" value="'+esc(S.goal2027||'')+'" style="flex:1;min-width:180px" onchange="S.goal2027=this.value;save()"></div>';
+ h+='<div class="goaltree">';
+ if(!(S.goals||[]).length)h+='<div class="small" style="margin-top:10px">Целей пока нет — добавьте первую ниже.</div>';
  (S.goals||[]).forEach((g,i)=>{
   const sd=g.steps.filter(s=>s.done).length;
-  h+='<div class="goalbox"><div class="hhead"><b style="flex:1">Цель '+(i+1)+' · шаги '+sd+'/'+g.steps.length+'</b><button class="del" onclick="gDel('+i+')">✕ удалить цель</button></div>';
-  h+='<input class="cell" style="font-weight:700" value="'+esc(g.text)+'" placeholder="Название цели" oninput="gSetText('+i+',this.value)">';
-  h+='<div style="margin-top:6px">';
+  h+='<div class="gt-branch"><div class="gt-vert"></div>';
+  h+='<div class="goalbox gt-main"><div class="hhead"><b style="flex:1">'+esc(g.text||('Цель '+(i+1)))+' <span class="small">· шаги '+sd+'/'+g.steps.length+'</span></b><button class="del" onclick="gDel('+i+')">✕</button></div>';
   g.steps.forEach((st,si)=>{
-   h+='<div class="grow" style="margin:3px 0"><input type="checkbox" class="chk" '+(st.done?'checked':'')+' onchange="gStepTog('+i+','+si+')"><span style="flex:1;'+(st.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(st.text)+'</span><button class="del" onclick="gStepDel('+i+','+si+')">✕</button></div>';
+   h+='<div class="gt-step"><span class="gt-dot"></span><input type="checkbox" class="chk" '+(st.done?'checked':'')+' onchange="gStepTog('+i+','+si+')"><span style="flex:1;'+(st.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(st.text)+'</span><button class="del" onclick="gStepDel('+i+','+si+')">✕</button></div>';
   });
   h+='<div class="frow"><input class="f" id="gs-'+i+'" placeholder="Шаг к цели…" style="flex:1" onkeydown="if(event.key===\'Enter\')gStepAdd('+i+')"><button class="btn gray" onclick="gStepAdd('+i+')">+ шаг</button></div>';
   h+='</div></div>';
  });
- h+='<div class="frow"><input class="f" id="gl-new" placeholder="Новая цель 2027" style="flex:1;min-width:180px" onkeydown="if(event.key===\'Enter\')gAdd()"><button class="btn" onclick="gAdd()">+ цель</button></div>';
- h+='<div class="small" style="margin-top:8px">Шаги — маленькие дела, которые ведут к цели. Отмечайте выполненные галочкой.</div>';
+ h+='</div>';
+ h+='<div class="frow" style="margin-top:12px"><input class="f" id="gl-new" placeholder="Новая цель 2027 — ветка дерева" style="flex:1;min-width:180px" onkeydown="if(event.key===\'Enter\')gAdd()"><button class="btn" onclick="gAdd()">+ цель</button></div>';
  h+='</div>';
  o.innerHTML=h;
 }
@@ -1028,27 +1024,33 @@ function mvCal(p,d){
  save();secBody(p);
 }
 /* ===== гант (переписан) ===== */
+/* ===== гант: проекты + задачи (окончательная версия) ===== */
 function bodyGantt(p,box){
  const pr=S.projects[p].filter(x=>x.start&&x.end);
+ const ti=S.tasks[p].filter(x=>!x.done&&x.start&&x.due);
  let h='<div class="card"><b>Гант — '+SECT[p]+'</b> <button class="btn" onclick="addProj(\''+p+'\')">+ добавить проект</button>';
- if(!S.projects[p].length)h+='<div class="small" style="margin-top:8px">Проектов пока нет — добавьте первый кнопкой выше.</div>';
- else if(!pr.length)h+='<div class="small" style="margin-top:8px">Укажите проектам даты начала и конца на вкладке «Проекты» — диаграмма построится сама.</div>';
+ if(!pr.length&&!ti.length)h+='<div class="small" style="margin-top:8px">Укажите даты начала и конца проектам (вкладка «Проекты») или задачам на доске — диаграмма построится сама.</div>';
  else{
-  const lo=Math.min.apply(null,pr.map(x=>dateIdx(x.start)));
-  const hi=Math.max.apply(null,pr.map(x=>dateIdx(x.end)));
+  let lo=99999999,hi=-99999999;
+  pr.forEach(x=>{lo=Math.min(lo,dateIdx(x.start));hi=Math.max(hi,dateIdx(x.end));});
+  ti.forEach(x=>{lo=Math.min(lo,dateIdx(x.start));hi=Math.max(hi,dateIdx(x.due));});
   const span=Math.max(1,hi-lo+1);
+  const pc=function(i){return Math.max(0,Math.min(100,i/span*100));};
   h+='<div style="overflow-x:auto"><div style="min-width:'+Math.max(560,span*24)+'px">';
   h+='<div class="ghdr" style="margin-left:0">';
-  for(let i=lo;i<=hi;i++){
-   const yy=Math.floor(i/12),mm=(i%12)+1;
-   h+='<span style="flex:none;width:'+(100/span)+'%">'+MONTHS[mm-1].slice(0,3)+' '+String(yy).slice(2)+'</span>';
-  }
+  for(let i=lo;i<=hi;i++){const yy=Math.floor(i/12),mm=(i%12)+1;h+='<span style="flex:none;width:'+(100/span)+'%">'+MONTHS[mm-1].slice(0,3)+' '+String(yy).slice(2)+'</span>';}
   h+='</div>';
   pr.forEach(x=>{
    const a=dateIdx(x.start)-lo,b=dateIdx(x.end)-lo;
-   const pc=function(i){return Math.max(0,Math.min(100,i/span*100));};
    h+='<div class="grow"><div class="glabel">'+esc(x.name)+'</div><div class="gtrack"><div class="gbar" style="left:'+pc(a)+'%;width:'+Math.max(1.2,pc(b+1)-pc(a))+'%"></div></div></div>';
   });
+  if(ti.length){
+   h+='<div class="small" style="margin:10px 0 4px">Задачи:</div>';
+   ti.forEach(x=>{
+    const a=dateIdx(x.start)-lo,b=dateIdx(x.due)-lo;
+    h+='<div class="grow"><div class="glabel" style="font-weight:400;color:#8f8f98">'+esc(x.name)+'</div><div class="gtrack" style="height:8px"><div class="gbar" style="height:8px;background:#5c5c66;left:'+pc(a)+'%;width:'+Math.max(1.2,pc(b+1)-pc(a))+'%"></div></div></div>';
+   });
+  }
   h+='</div></div>';
  }
  h+='</div>';
@@ -1374,7 +1376,7 @@ function addExp(){
    if(crEl.value==='__new'){
     const cn=$('#ex-crnew')?$('#ex-crnew').value.trim():'';
     if(cn){
-     const mm=S.months[S.finM];
+     const mi0=+d.slice(5,7)-1;let tmi=S.months.findIndex(m2=>m2.name===MONTHS[mi0]);if(tmi<0)tmi=S.finM;const mm=S.months[tmi];
      if(!mm.credits.some(c=>c.name.toLowerCase()===cn.toLowerCase()))mm.credits.push({name:cn,pay:0,paid:0,debtStart:0,due:0});
      cr=cn;
     }
@@ -1404,24 +1406,6 @@ function finCh(m,box){
  box.innerHTML=h;
  drawBars();
  drawPieInto('chPie',m);
-}
-function drawBars(){
- const c=$('#chBars');if(!c)return;
- const ctx=c.getContext('2d');
- ctx.clearRect(0,0,c.width,c.height);
- const data=S.months.map(mm=>monthFact(mm,'income')+dayIncSum(mm)-crTotal(mm)-(varFactSum(mm)-crDailySum(mm)));
- const mx=Math.max.apply(null,data.map(x=>Math.abs(x)).concat([1]));
- const W=c.width,H=c.height,pad=40,bw=(W-pad*2)/data.length*0.55;
- ctx.strokeStyle='#2e2e36';ctx.beginPath();ctx.moveTo(pad,H/2);ctx.lineTo(W-pad,H/2);ctx.stroke();
- data.forEach((v,i)=>{
-  const x=pad+(W-pad*2)*(i+0.22)/data.length;
-  const bh=Math.abs(v)/mx*(H/2-pad);
-  ctx.fillStyle=v>=0?'#10b981':'#ef4444';
-  if(v>=0)ctx.fillRect(x,H/2-bh,bw,bh);else ctx.fillRect(x,H/2,bw,bh);
-  ctx.fillStyle='#8f8f98';ctx.font='12px Arial';ctx.textAlign='center';
-  ctx.fillText(S.months[i].name,x+bw/2,H-10);
-  ctx.fillText(fmt(v),x+bw/2,v>=0?H/2-bh-6:H/2+bh+14);
- });
 }
 function drawPieInto(id,m){
  const c=$('#'+id);if(!c)return;
