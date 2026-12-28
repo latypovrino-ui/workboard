@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Мой дашборд v25 · 2027</title>
+<title>Мой дашборд v26 · 2027</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:'Segoe UI',Inter,Arial,sans-serif;background:#0e0e11;color:#ececee}
@@ -103,7 +103,6 @@ html,body{overflow-x:hidden}
 @media(max-width:800px){.duo{grid-template-columns:1fr}.kb{grid-template-columns:1fr}}
 </style>
 
-<base target="_blank">
 </head>
 <body>
 <div id="side">
@@ -741,7 +740,13 @@ async function ghPushCal(){
   if(!u.ok)return;
   const un=(await u.json()).login;
   const r=await fetch('https://api.github.com/repos/'+un+'/'+repo,{headers:ghHeaders(tok)});
-  if(!r.ok)return;
+  if(!r.ok){
+   if(r.status===404){
+    localStorage.removeItem('ghRepo');
+    alert('Репозиторий «'+repo+'» не найден на GitHub.\n\nПроверьте имя (в адресной строке github.com/ИМЯ/ИМЯ-РЕПОЗИТОРИЯ) и нажмите «В GitHub» ещё раз — имя спросит заново.');
+   }
+   return;
+  }
   const rb=await r.json();
   const branch=rb.default_branch||'main';
   const api='https://api.github.com/repos/'+un+'/'+repo+'/contents/dashboard-calendar.ics';
