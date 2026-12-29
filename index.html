@@ -964,23 +964,81 @@ function openGoals(){
 function closeGoals(){const o=$('#ovl');if(o&&o.remove)o.remove();}
 function renderGoalsModal(o){
  let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Карта целей 2027</b><button class="del" style="margin-left:auto" onclick="closeGoals()">✕ закрыть</button></div>';
- h+='<div class="frow"><input class="f" placeholder="Главная цель на 2027" value="'+esc(S.goal2027||'')+'" style="flex:1;min-width:180px" onchange="S.goal2027=this.value;save()"></div>';
- h+='<div class="goaltree">';
- if(!(S.goals||[]).length)h+='<div class="small" style="margin-top:10px">Целей пока нет — добавьте первую ниже.</div>';
- (S.goals||[]).forEach((g,i)=>{
-  const sd=g.steps.filter(s=>s.done).length;
-  h+='<div class="gt-branch"><div class="gt-vert"></div>';
-  h+='<div class="goalbox gt-main"><div class="hhead"><b style="flex:1">'+esc(g.text||('Цель '+(i+1)))+' <span class="small">· шаги '+sd+'/'+g.steps.length+'</span></b><button class="del" onclick="gDel('+i+')">✕</button></div>';
-  g.steps.forEach((st,si)=>{
-   h+='<div class="gt-step"><span class="gt-dot"></span><input type="checkbox" class="chk" '+(st.done?'checked':'')+' onchange="gStepTog('+i+','+si+')"><span style="flex:1;'+(st.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(st.text)+'</span><button class="del" onclick="gStepDel('+i+','+si+')">✕</button></div>';
-  });
-  h+='<div class="frow"><input class="f" id="gs-'+i+'" placeholder="Шаг к цели…" style="flex:1" onkeydown="if(event.key===\'Enter\')gStepAdd('+i+')"><button class="btn gray" onclick="gStepAdd('+i+')">+ шаг</button></div>';
+ h+='<div class="frow"><input class="f" placeholder="Главная цель на 2027 — центр карты" value="'+esc(S.goal2027||'')+'" style="flex:1;min-width:180px" onchange="S.goal2027=this.value;save();refreshGoals()"></div>';
+ if(!(S.goals||[]).length){
+  h+='<div class="small" style="margin-top:12px;color:#8f8f98">Целей пока нет — добавьте первую ниже.</div>';
+ }else{
+  const L=[],R=[];
+  S.goals.forEach((g,i)=>{(i%2?L:R).push(i);});
+  h+='<div style="overflow-x:auto;margin-top:8px"><div id="mmwrap" style="position:relative;min-width:660px;display:flex;align-items:center;gap:20px;padding:20px 6px">';
+  h+='<svg id="mmlines" style="position:absolute;left:0;top:0;pointer-events:none"></svg>';
+  h+=mmCol(L,true);
+  h+='<div id="mm-center" style="position:relative;z-index:1;flex:none;width:190px;background:linear-gradient(135deg,#ff7a1a,#e05e00);color:#fff;border-radius:18px;padding:16px;font-weight:800;font-size:16px;text-align:center;box-shadow:0 6px 22px rgba(255,122,26,.35)">'+esc(S.goal2027||'Мои цели 2027')+'</div>';
+  h+=mmCol(R,false);
   h+='</div></div>';
- });
- h+='</div>';
- h+='<div class="frow" style="margin-top:12px"><input class="f" id="gl-new" placeholder="Новая цель 2027 — ветка дерева" style="flex:1;min-width:180px" onkeydown="if(event.key===\'Enter\')gAdd()"><button class="btn" onclick="gAdd()">+ цель</button></div>';
+ }
+ h+='<div class="frow" style="margin-top:12px"><input class="f" id="gl-new" placeholder="Новая цель 2027 — ветка карты" style="flex:1;min-width:180px" onkeydown="if(event.key===\'Enter\')gAdd()"><button class="btn" onclick="gAdd()">+ цель</button></div>';
  h+='</div>';
  o.innerHTML=h;
+ setTimeout(mmDraw,40);
+}
+function mmCol(list,isLeft){
+ if(!list.length)return '<div style="flex:1"></div>';
+ let h='<div style="flex:1;display:flex;flex-direction:column;gap:26px;min-width:0">';
+ list.forEach(i=>{
+  const g=S.goals[i];
+  const sd=g.steps.filter(x=>x.done).length;
+  let cl='<div class="mm-goal" style="position:relative;z-index:1;flex:none;max-width:220px;background:#17171c;border:2px solid #ff7a1a;border-radius:14px;padding:10px 14px">';
+  cl+='<div class="hhead"><b style="font-size:14px">'+esc(g.text||('Цель '+(i+1)))+'</b><button class="del" onclick="gDel('+i+')">✕</button></div>';
+  cl+='<div class="small" style="color:#8f8f98">шаги '+sd+'/'+g.steps.length+'</div></div>';
+  let st='<div style="position:relative;z-index:1;flex:1;min-width:0;display:flex;flex-direction:column;gap:6px">';
+  g.steps.forEach((s,si)=>{
+   st+='<div class="mm-step" style="display:flex;align-items:center;gap:6px;background:#141419;border:1px solid #2c2c34;border-radius:10px;padding:5px 8px;font-size:13px"><input type="checkbox" class="chk" '+(s.done?'checked':'')+' onchange="gStepTog('+i+','+si+')"><span style="flex:1;min-width:0;'+(s.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(s.text)+'</span><button class="del" onclick="gStepDel('+i+','+si+')">✕</button></div>';
+  });
+  st+='<div class="frow"><input class="f" id="gs-'+i+'" placeholder="Шаг…" style="flex:1;min-width:0;padding:6px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gStepAdd('+i+')"><button class="btn gray" style="padding:6px 8px;font-size:12px" onclick="gStepAdd('+i+')">+ шаг</button></div>';
+  st+='</div>';
+  h+='<div style="display:flex;align-items:center;gap:16px'+(isLeft?';flex-direction:row-reverse':'')+'">'+cl+st+'</div>';
+ });
+ h+='</div>';
+ return h;
+}
+function mmDraw(){
+ const w=document.getElementById('mmwrap');if(!w)return;
+ const svg=document.getElementById('mmlines');if(!svg)return;
+ const wr=w.getBoundingClientRect();
+ if(!wr.width){setTimeout(mmDraw,80);return;}
+ svg.setAttribute('width',wr.width);svg.setAttribute('height',wr.height);
+ svg.setAttribute('viewBox','0 0 '+wr.width+' '+wr.height);
+ const cen=document.getElementById('mm-center');
+ const cr=cen?cen.getBoundingClientRect():null;
+ if(!cr)return;
+ const cenX=cr.left+cr.width/2-wr.left;
+ function pt(r,side){
+  if(side==='r')return [(r.right-wr.left),(r.top+r.height/2-wr.top)];
+  if(side==='l')return [(r.left-wr.left),(r.top+r.height/2-wr.top)];
+  return [(r.left+r.width/2-wr.left),(r.bottom-wr.top)];
+ }
+ function bez(a,b){
+  const dx=(b[0]-a[0])*0.45;
+  return 'M '+a[0].toFixed(1)+' '+a[1].toFixed(1)+' C '+(a[0]+dx).toFixed(1)+' '+a[1].toFixed(1)+', '+(b[0]-dx).toFixed(1)+' '+b[1].toFixed(1)+', '+b[0].toFixed(1)+' '+b[1].toFixed(1);
+ }
+ let paths='';
+ w.querySelectorAll('.mm-goal').forEach(g=>{
+  const gr=g.getBoundingClientRect();
+  const gcX=gr.left+gr.width/2-wr.left;
+  const left=gcX<cenX;
+  const a=left?pt(cr,'l'):pt(cr,'r');
+  const b=left?pt(gr,'r'):pt(gr,'l');
+  paths+='<path d="'+bez(a,b)+'" fill="none" stroke="#3d3d47" stroke-width="2"/>';
+  g.parentNode.querySelectorAll('.mm-step').forEach(st=>{
+   const sr=st.getBoundingClientRect();
+   const sa=left?pt(sr,'r'):pt(sr,'l');
+   const sb=pt(gr,left?'l':'r');
+   sb[1]=sr.top+sr.height/2-wr.top;
+   paths+='<path d="'+bez(sa,sb)+'" fill="none" stroke="#33333b" stroke-width="1.5"/>';
+  });
+ });
+ svg.innerHTML=paths;
 }
 function refreshGoals(){const o=$('#ovl');if(o&&o.innerHTML!==undefined&&$('#pg-ovl')){}const ov=document.querySelector?document.querySelector('#ovl'):null;if(ov)renderGoalsModal(ov);if($('#pg-home').style.display!=='none')rHome();}
 function gAdd(){const n=$('#gl-new')?$('#gl-new').value.trim():'';if(!n)return;S.goals.push({id:nextTid(),text:n,steps:[]});save();refreshGoals();}
