@@ -105,7 +105,7 @@ html,body{overflow-x:hidden}
 .gfill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffa04d,#ff7a1a);transition:height .3s}
 .gshine{position:absolute;top:6px;bottom:6px;left:9px;width:6px;border-radius:4px;background:rgba(255,255,255,.12)}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto}
-.omodal{background:#17171c;border:1px solid #2c2c34;border-radius:20px;max-width:640px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.omodal{background:#17171c;border:1px solid #2c2c34;border-radius:20px;max-width:1080px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:max-width .2s,min-height .2s}.omodal.fs{max-width:none;min-height:calc(100vh - 84px)}
 .goalbox{background:#141419;border:1px solid #2c2c34;border-radius:14px;padding:12px;margin-bottom:12px}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .calhead{font-size:11px;color:#8f8f98;text-align:center;padding:4px 0;text-transform:uppercase}
@@ -962,8 +962,9 @@ function openGoals(){
  document.body.appendChild(o);
 }
 function closeGoals(){const o=$('#ovl');if(o&&o.remove)o.remove();}
+function modalFs(btn){let m=btn;while(m&&!(m.className||'').split(' ').indexOf('omodal')>=0)m=m.parentNode;if(!m)return;m.className=(m.className||'').indexOf(' fs')>=0?m.className.replace(' fs',''):(m.className+' fs');setTimeout(mmDraw,80);}
 function renderGoalsModal(o){
- let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Карта целей 2027</b><button class="del" style="margin-left:auto" onclick="closeGoals()">✕ закрыть</button></div>';
+ let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Карта целей 2027</b><button class="btn gray" style="margin-left:auto;padding:4px 10px" onclick="modalFs(this)" title="Развернуть на весь экран">⛶</button><button class="del" onclick="closeGoals()">✕ закрыть</button></div>';
  h+='<div class="frow"><input class="f" placeholder="Главная цель на 2027 — центр карты" value="'+esc(S.goal2027||'')+'" style="flex:1;min-width:180px" onchange="S.goal2027=this.value;save();refreshGoals()"></div>';
  if(!(S.goals||[]).length){
   h+='<div class="small" style="margin-top:12px;color:#8f8f98">Целей пока нет — добавьте первую ниже.</div>';
