@@ -105,7 +105,7 @@ html,body{overflow-x:hidden}
 .gfill{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#ffa04d,#ff7a1a);transition:height .3s}
 .gshine{position:absolute;top:6px;bottom:6px;left:9px;width:6px;border-radius:4px;background:rgba(255,255,255,.12)}
 .ovl{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:40px 14px;overflow-y:auto}
-.omodal{background:#17171c;border:1px solid #2c2c34;border-radius:20px;max-width:1080px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:max-width .2s,min-height .2s}.omodal.fs{max-width:none;min-height:calc(100vh - 84px)}
+.omodal{background:#17171c;border:1px solid #2c2c34;border-radius:20px;max-width:1080px;width:100%;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:max-width .2s,min-height .2s}.omodal.fs{max-width:none;min-height:calc(100vh - 84px)}.omodal.fs{display:flex;flex-direction:column}.omodal.fs>.frow:last-child{margin-top:auto;padding-top:16px;border-top:1px solid #26262c}
 .goalbox{background:#141419;border:1px solid #2c2c34;border-radius:14px;padding:12px;margin-bottom:12px}
 .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .calhead{font-size:11px;color:#8f8f98;text-align:center;padding:4px 0;text-transform:uppercase}
@@ -969,11 +969,19 @@ function modalFs(btn){
  m.className=(m.className||'').indexOf(' fs')>=0?m.className.replace(' fs',''):(m.className+' fs');
  setTimeout(mmDraw,80);
 }
+function gchkHTML(gi,nd){
+ return '<span onclick="gNTog('+gi+','+nd.id+')" style="flex:none;width:18px;height:18px;border-radius:50%;border:2px solid '+(nd.done?'#ff7a1a':'#4a4a54')+';background:'+(nd.done?'#ff7a1a':'transparent')+';color:#fff;font-size:11px;line-height:15px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent">'+(nd.done?'✓':'')+'</span>';
+}
+function gAddRow(gi,id,ph){
+ return '<div class="frow" style="margin-top:0"><input class="f" id="gn-'+gi+'-'+id+'" placeholder="'+ph+'" style="flex:1;min-width:0;padding:6px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+id+')"><button class="btn gray" style="padding:6px 8px;font-size:12px" onclick="gNAdd('+gi+','+id+')">+ шаг</button></div>';
+}
 function renderGoalsModal(o){
  let h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🎯 Карта целей 2027</b><button class="btn gray" style="margin-left:auto;padding:4px 10px" onclick="modalFs(this)" title="Развернуть на весь экран">⛶</button><button class="del" onclick="closeGoals()">✕ закрыть</button></div>';
  h+='<div class="frow"><input class="f" placeholder="Главная цель на 2027 — центр карты" value="'+esc(S.goal2027||'')+'" style="flex:1;min-width:180px" onchange="S.goal2027=this.value;save();refreshGoals()"></div>';
  if(!(S.goals||[]).length){
   h+='<div class="small" style="margin-top:12px;color:#8f8f98">Целей пока нет — добавьте первую ниже.</div>';
+ }else if(window.innerWidth<720){
+  h+=mmListV();
  }else{
   const L=[],R=[];
   S.goals.forEach((g,i)=>{(i%2?L:R).push(i);});
@@ -987,7 +995,32 @@ function renderGoalsModal(o){
  h+='<div class="frow" style="margin-top:12px"><input class="f" id="gl-new" placeholder="Новая цель 2027 — ветка карты" style="flex:1;min-width:180px" onkeydown="if(event.key===\'Enter\')gAdd()"><button class="btn" onclick="gAdd()">+ цель</button></div>';
  h+='</div>';
  o.innerHTML=h;
- setTimeout(mmDraw,40);
+ setTimeout(function(){
+  if(S.gfocus){const el=document.querySelector('[data-id="'+S.gfocus+'"]');if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});S.gfocus=null;}
+  mmDraw();
+ },50);
+}
+function mmListV(){
+ let h='<div style="margin-top:12px;display:flex;flex-direction:column;gap:14px">';
+ S.goals.forEach((g,i)=>{
+  h+='<div style="background:#17171c;border:2px solid #ff7a1a;border-radius:14px;padding:10px 12px">';
+  h+='<div class="hhead"><b style="font-size:14px">'+esc(g.text||('Цель '+(i+1)))+'</b><button class="del" onclick="gDel('+i+')">✕</button></div>';
+  h+='<div style="margin-top:6px;border-left:2px solid #33333b;padding-left:10px;display:flex;flex-direction:column;gap:6px">'+(g.kids||[]).map(k=>mmNodeV(i,k)).join('')+'</div>';
+  h+=gAddRow(i,g.id,'Шаг к цели…');
+  h+='</div>';
+ });
+ h+='</div>';
+ return h;
+}
+function mmNodeV(gi,nd){
+ const kids=(nd.kids||[]);
+ let h='<div class="mm-vn" data-gi="'+gi+'" data-id="'+nd.id+'" style="display:flex;align-items:center;gap:6px;background:#141419;border:1px solid #2c2c34;border-radius:10px;padding:6px 8px;font-size:13px'+(nd.done?';opacity:.7':'')+'">';
+ h+=gchkHTML(gi,nd);
+ h+='<span style="flex:1;min-width:0;'+(nd.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(nd.text)+'</span>';
+ h+='<button class="del" onclick="gNDel('+gi+','+nd.id+')">✕</button></div>';
+ if(kids.length)h+='<div style="border-left:2px solid #33333b;padding-left:10px;margin-left:8px;display:flex;flex-direction:column;gap:6px">'+kids.map(k=>mmNodeV(gi,k)).join('')+'</div>';
+ h+='<div style="display:flex;gap:6px;padding-left:8px"><input class="f" id="gn-'+gi+'-'+nd.id+'" placeholder="Ответвление…" style="flex:1;min-width:0;padding:5px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+nd.id+')"><button class="btn gray" style="padding:5px 9px;font-size:12px" onclick="gNAdd('+gi+','+nd.id+')">+</button></div>';
+ return h;
 }
 function mmCol(list,isLeft){
  if(!list.length)return '<div style="flex:1"></div>';
@@ -998,10 +1031,10 @@ function mmCol(list,isLeft){
   let cl='<div class="mm-goal" data-gi="'+i+'" data-id="'+g.id+'" style="position:relative;z-index:1;flex:none;max-width:220px;background:#17171c;border:2px solid #ff7a1a;border-radius:14px;padding:10px 14px">';
   cl+='<div class="hhead"><b style="font-size:14px">'+esc(g.text||('Цель '+(i+1)))+'</b><button class="del" onclick="gDel('+i+')">✕</button></div>';
   cl+='<div class="small" style="color:#8f8f98">шаги '+c.done+'/'+c.all+'</div></div>';
-  cl+='<div class="frow" style="margin-top:0"><input class="f" id="gn-'+i+'-'+g.id+'" placeholder="Шаг к цели…" style="flex:1;min-width:0;padding:6px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+i+','+g.id+')"><button class="btn gray" style="padding:6px 8px;font-size:12px" onclick="gNAdd('+i+','+g.id+')">+ шаг</button></div>';
+  cl='<div style="display:flex;flex-direction:column;gap:6px;flex:none"><div class="mm-goal" data-gi="'+i+'" data-id="'+g.id+'" style="position:relative;z-index:1;max-width:220px;background:#17171c;border:2px solid #ff7a1a;border-radius:14px;padding:10px 14px"><div class="hhead"><b style="font-size:14px">'+esc(g.text||('Цель '+(i+1)))+'</b><button class="del" onclick="gDel('+i+')">✕</button></div><div class="small" style="color:#8f8f98">шаги '+c.done+'/'+c.all+'</div></div>'+gAddRow(i,g.id,'Шаг к цели…')+'</div>';
   let kids='';
   if((g.kids||[]).length)kids='<div style="display:flex;flex-direction:column;gap:8px;flex:none">'+(g.kids||[]).map(k=>mmNode(i,k,isLeft,g.id)).join('')+'</div>';
-  h+='<div style="display:flex;align-items:center;gap:16px;flex:none'+(isLeft?';flex-direction:row-reverse':'')+'"><div style="display:flex;flex-direction:column;gap:6px;flex:none">'+cl+'</div>'+kids+'</div>';
+  h+='<div style="display:flex;align-items:center;gap:16px;flex:none'+(isLeft?';flex-direction:row-reverse':'')+'">'+cl+kids+'</div>';
  });
  h+='</div>';
  return h;
@@ -1010,7 +1043,7 @@ function mmNode(gi,nd,isLeft,pid){
  const kids=(nd.kids||[]);
  let kc='';
  if(kids.length)kc='<div style="display:flex;flex-direction:column;gap:8px;flex:none">'+kids.map(k=>mmNode(gi,k,isLeft,nd.id)).join('')+'</div>';
- const box='<div class="mm-n" data-gi="'+gi+'" data-id="'+nd.id+'" style="position:relative;z-index:1;flex:none;max-width:230px;display:flex;align-items:center;gap:6px;background:#141419;border:1px solid #2c2c34;border-radius:10px;padding:6px 8px;font-size:13px'+(nd.done?';opacity:.7':'')+'"><input type="checkbox" class="chk" '+(nd.done?'checked':'')+' onchange="gNTog('+gi+','+nd.id+')"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'+(nd.done?'text-decoration:line-through;color:#6d6d76':'')+'" title="'+esc(nd.text)+'">'+esc(nd.text)+'</span><button class="del" onclick="gNDel('+gi+','+nd.id+')">✕</button></div>';
+ const box='<div class="mm-n" data-gi="'+gi+'" data-id="'+nd.id+'" style="position:relative;z-index:1;flex:none;max-width:230px;display:flex;align-items:center;gap:6px;background:#141419;border:1px solid #2c2c34;border-radius:10px;padding:6px 8px;font-size:13px'+(nd.done?';opacity:.7':'')+'">'+gchkHTML(gi,nd)+'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'+(nd.done?'text-decoration:line-through;color:#6d6d76':'')+'" title="'+esc(nd.text)+'">'+esc(nd.text)+'</span><button class="del" onclick="gNDel('+gi+','+nd.id+')">✕</button></div>';
  const add='<div class="frow" style="margin-top:0"><input class="f" id="gn-'+gi+'-'+nd.id+'" placeholder="Ответвление…" style="flex:1;min-width:0;padding:5px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+nd.id+')"><button class="btn gray" style="padding:5px 9px;font-size:12px" onclick="gNAdd('+gi+','+nd.id+')">+</button></div>';
  return '<div class="mm-k" data-gi="'+gi+'" data-pid="'+pid+'" data-id="'+nd.id+'" style="display:flex;align-items:center;gap:14px;flex:none'+(isLeft?';flex-direction:row-reverse':'')+'"><div style="display:flex;flex-direction:column;gap:6px;flex:none">'+box+add+'</div>'+kc+'</div>';
 }
@@ -1059,13 +1092,14 @@ function mmDraw(){
 function refreshGoals(){const o=$('#ovl');if(o&&o.innerHTML!==undefined&&$('#pg-ovl')){}const ov=document.querySelector?document.querySelector('#ovl'):null;if(ov)renderGoalsModal(ov);if($('#pg-home').style.display!=='none')rHome();}
 function gCount(g){let all=0,done=0;(function w(a){a.forEach(x=>{all++;if(x.done)done++;w(x.kids||[]);});})(g.kids||[]);return {all:all,done:done};}
 function gFind(gi,id){let r=null;(function w(n){if(r)return;if(n.id===id){r=n;return;}(n.kids||[]).forEach(w);})(S.goals[gi]);return r;}
-function gAdd(){const n=$('#gl-new')?$('#gl-new').value.trim():'';if(!n)return;S.goals.push({id:nextTid(),text:n,done:false,kids:[]});save();refreshGoals();}
+function gAdd(){const n=$('#gl-new')?$('#gl-new').value.trim():'';if(!n)return;const g={id:nextTid(),text:n,done:false,kids:[]};S.goals.push(g);S.gfocus=g.id;save();refreshGoals();}
 function gDel(i){if(!confirm('Удалить цель?'))return;S.goals.splice(i,1);save();refreshGoals();}
 function gNAdd(gi,pid){
  const el=$('#gn-'+gi+'-'+pid);const n=el?el.value.trim():'';if(!n)return;
  const p=gFind(gi,pid);if(!p)return;
  if(!Array.isArray(p.kids))p.kids=[];
- p.kids.push({id:nextTid(),text:n,done:false,kids:[]});
+ const nd={id:nextTid(),text:n,done:false,kids:[]};
+ p.kids.push(nd);S.gfocus=nd.id;
  save();refreshGoals();
 }
 function gNTog(gi,id){const nd=gFind(gi,id);if(!nd)return;nd.done=!nd.done;save();refreshGoals();}
