@@ -89,6 +89,8 @@ html,body{overflow-x:hidden}
 .ring{width:84px;height:84px;border-radius:50%;flex-shrink:0;background:conic-gradient(#ff7a1a calc(var(--p)*1%),#232329 0);display:flex;align-items:center;justify-content:center}
 .ringin{width:62px;height:62px;border-radius:50%;background:#17171c;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.duo-hb{grid-template-columns:minmax(300px,380px) 1fr}
+@media(max-width:800px){.duo-hb{grid-template-columns:1fr}}
 .duo .card{margin-bottom:0}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;background:#24242b;font-size:11px;color:#b9b9c2}
 .tag-o{background:rgba(255,122,26,.16);color:#ffa04d}
@@ -136,7 +138,7 @@ html,body{overflow-x:hidden}
 <button class="sb" onclick="ghPush()"><span class="ic">☁️</span><span class="lbl">В GitHub</span></button>
 <button class="sb" onclick="ghPull()"><span class="ic">⬇️</span><span class="lbl">Из GitHub</span></button>
 <div class="ver" id="ghst">—</div>
-<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.11</div>
+<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.12</div>
 </div>
 <div id="main">
 <div id="pg-home" class="page"></div>
@@ -206,6 +208,7 @@ function repair(){
  if(!Array.isArray(S.events))S.events=[];
  S.events.forEach(x=>{x.id=x.id||nextTid();x.date=x.date||'';x.time=x.time||'';x.type=x.type||'Дело';x.title=x.title||'';x.done=!!x.done;});
  if(!S.water||typeof S.water!=='object')S.water={};
+ if(!S.weather||typeof S.weather!=='object')S.weather={city:'',lat:null,lon:null,t:'',code:null,upd:0};
  if(!Array.isArray(S.dump))S.dump=[];
  S.dump.forEach(x=>{x.id=x.id||nextTid();x.text=x.text||'';x.done=!!x.done;});
  ['work','biz','pers'].forEach(pp=>{(S.tasks[pp]||[]).forEach(t=>{if(t.status!=='todo'&&t.status!=='work'&&t.status!=='done')t.status=t.done?'done':'todo';});});
@@ -396,9 +399,9 @@ function rHome(){
  const MN=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
  const dd=dayDone(now);
  let h='<h1>Главная</h1>';
- h+='<div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="ring" style="--p:'+dd.pct+'"><div class="ringin"><b>'+dd.pct+'%</b></div></div><div style="flex:1;min-width:180px"><div class="lbl">Прогресс дня</div><div style="font-size:20px;font-weight:800;margin-top:2px">'+WD[now.getDay()]+', '+now.getDate()+' '+MN[now.getMonth()]+'</div><div class="small" style="margin-top:4px">'+(dd.total?('Выполнено дел на сегодня: '+dd.done+' из '+dd.total):'На сегодня ничего не запланировано — показано время дня')+'</div></div></div>';
+ h+='<div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div class="ring" style="--p:'+dd.pct+'"><div class="ringin"><b>'+dd.pct+'%</b></div></div><div style="flex:1;min-width:170px"><div class="lbl">Прогресс дня</div><div style="font-size:20px;font-weight:800;margin-top:2px">'+WD[now.getDay()]+', '+now.getDate()+' '+MN[now.getMonth()]+'</div><div class="small" style="margin-top:4px">'+(dd.total?('Выполнено дел на сегодня: '+dd.done+' из '+dd.total):'На сегодня ничего не запланировано — показано время дня')+'</div></div>'+wxHTML()+'</div>';
  h+=upcomingHTML();
- h+='<div class="duo">';
+ h+='<div class="duo duo-hb">';
  h+=waterHTML();
  h+=eventsHTML();
  h+='</div>';
@@ -651,6 +654,64 @@ function fmtD(d){
  const a=d.split('-');
  return (+a[2])+' '+['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'][(+a[1])-1];
 }
+/* ===== часы и погода в «прогрессе дня» ===== */
+function wIco(c){
+ c=+c||0;
+ if(c===0)return '\u2600\ufe0f';if(c<=2)return '\u26c5';if(c===3)return '\u2601\ufe0f';
+ if(c<50)return '\U0001f32b';if(c<58)return '\U0001f326\ufe0f';if(c<68)return '\U0001f327\ufe0f';
+ if(c<78)return '\U0001f328\ufe0f';if(c<87)return '\U0001f328\ufe0f';return '\u26c8\ufe0f';
+}
+function wxHTML(){
+ const w=S.weather||{};
+ let inner='';
+ if(w.t!==''&&w.t!=null){
+  inner='<div style="font-size:24px;line-height:1">'+wIco(w.code)+'</div>'
+  +'<div><b style="font-size:17px">'+Math.round(+w.t)+'\u00b0</b> <span class="small" style="color:#8f8f98">'+esc(w.city||'')+'</span></div>';
+ }else{
+  inner='<div class="small" style="color:#8f8f98">\u041f\u043e\u0433\u043e\u0434\u0430</div>';
+ }
+ return '<div style="flex:none;text-align:center;min-width:170px;border-left:1px solid #26262c;padding-left:18px">'
+ +'<div id="clk" style="font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1">'+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+'</div>'
+ +'<div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px">'+inner+'</div>'
+ +'<div class="frow" style="justify-content:center;margin-top:6px;gap:6px"><input class="f" id="wx-city" placeholder="\u0413\u043e\u0440\u043e\u0434" style="width:104px;padding:5px 8px;font-size:12px">'
+ +'<button class="btn gray" style="padding:5px 9px;font-size:12px;margin:0" onclick="wxCity()">\u041d\u0430\u0439\u0442\u0438</button>'
+ +'<button class="btn gray" style="padding:5px 9px;font-size:12px;margin:0" title="\u041f\u043e \u0433\u0435\u043e\u043f\u043e\u0437\u0438\u0446\u0438\u0438" onclick="wxGeo()">\U0001f4cd</button></div>'
+ +'</div>';
+}
+async function wxRefresh(force){
+ try{
+  const w=S.weather||{};
+  if(w.lat==null||w.lon==null)return;
+  if(!force&&w.upd&&Date.now()-w.upd<1800000)return;
+  const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+w.lat+'&longitude='+w.lon+'&current_weather=true&timezone=auto');
+  if(!r.ok)return;
+  const j=await r.json();
+  const cw=j.current_weather;if(!cw)return;
+  S.weather.t=cw.temperature;S.weather.code=cw.weathercode;S.weather.upd=Date.now();
+  save();
+  if($('#pg-home')&&$('#pg-home').style.display!=='none')rHome();
+ }catch(e){}
+}
+async function wxCity(){
+ try{
+  const q=$('#wx-city')?$('#wx-city').value.trim():'';
+  if(!q)return;
+  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(q)+'&count=1&language=ru&format=json');
+  if(!r.ok){alert('\u0413\u043e\u0440\u043e\u0434 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d');return;}
+  const j=await r.json();
+  const res=j.results&&j.results[0];
+  if(!res){alert('\u0413\u043e\u0440\u043e\u0434 \u043d\u0435 \u043d\u0430\u0439\u0434\u0435\u043d');return;}
+  S.weather={city:res.name,lat:res.latitude,lon:res.longitude,t:'',code:null,upd:0};
+  save();wxRefresh(true);
+ }catch(e){errShow('\u043f\u043e\u0433\u043e\u0434\u0430',e);}
+}
+function wxGeo(){
+ if(!navigator.geolocation){alert('\u0413\u0435\u043e\u043f\u043e\u0437\u0438\u0446\u0438\u044f \u043d\u0435 \u043f\u043e\u0434\u0434\u0435\u0440\u0436\u0438\u0432\u0430\u0435\u0442\u0441\u044f \u0431\u0440\u0430\u0443\u0437\u0435\u0440\u043e\u043c');return;}
+ navigator.geolocation.getCurrentPosition(function(pos){
+  S.weather={city:'\u0413\u0435\u043e\u043f\u043e\u0437\u0438\u0446\u0438\u044f',lat:pos.coords.latitude,lon:pos.coords.longitude,t:'',code:null,upd:0};
+  save();wxRefresh(true);
+ },function(){alert('\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u044c \u0433\u0435\u043e\u043f\u043e\u0437\u0438\u0446\u0438\u044e');});
+}
 function waterAdd(n){
  const t=isoOf(new Date());
  S.water=S.water||{};
@@ -733,11 +794,11 @@ function waterHTML(){
  const bp=bodyPct('тело'),hp=bodyPct('ум');
  const fill=Math.round((hp+bp)/2);
  let h='<div class="card"><div class="frow" style="align-items:flex-end;gap:30px;justify-content:center;margin-top:2px">';
- h+='<div style="display:flex;flex-direction:column;align-items:center;flex:none"><div class="small" style="color:#8f8f98;margin-bottom:4px">\u0432\u043e\u0434\u0430</div>';
+ h+='<div style="display:flex;flex-direction:column;align-items:center;flex:none">';
  h+='<div style="display:flex;align-items:flex-end;gap:10px"><div style="display:flex;flex-direction:column;gap:8px;justify-content:center;align-self:stretch;padding-bottom:4px">'
  +'<button class="btn gray" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(-1)">\u2212</button>'
  +'<button class="btn" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(1)">\uff0b</button></div>'
- +glassSVG(pc)+'</div>';
+ +'<div style="text-align:center"><div class="small" style="color:#8f8f98;margin-bottom:4px">\u0432\u043e\u0434\u0430</div>'+glassSVG(pc)+'</div></div>';
  h+='<div style="font-size:16px;font-weight:800;margin-top:5px"><span style="color:#fff">'+n+'</span><span class="small"> / '+goal+'</span></div></div>';
  h+='<div onclick="bodyModal()" title="\u0414\u0438\u0430\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0430\u0432\u044b\u043a\u043e\u0432" style="flex:none;text-align:center;cursor:pointer"><div class="small" style="color:#8f8f98;margin-bottom:4px">\u0441\u043a\u0438\u043b</div>'+bodySVG(hp,bp);
  h+='<div style="font-size:16px;font-weight:800;margin-top:5px"><span style="color:#fff">'+fill+'</span><span class="small">%</span></div></div>';
@@ -1872,6 +1933,8 @@ ghAutoSync();
 /* сверяемся с облаком при возврате во вкладку и раз в 5 минут */
 document.addEventListener('visibilitychange',function(){if(!document.hidden)ghAutoSync();});
 setInterval(ghAutoSync,300000);
+setInterval(function(){const e=$('#clk');if(e)e.textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});},1000);
+try{wxRefresh(false);}catch(e){}
 </script>
 </body>
 </html>
