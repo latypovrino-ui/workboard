@@ -136,6 +136,7 @@ html,body{overflow-x:hidden}
 <button class="sb" onclick="ghPush()"><span class="ic">☁️</span><span class="lbl">В GitHub</span></button>
 <button class="sb" onclick="ghPull()"><span class="ic">⬇️</span><span class="lbl">Из GitHub</span></button>
 <div class="ver" id="ghst">—</div>
+<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.4</div>
 </div>
 <div id="main">
 <div id="pg-home" class="page"></div>
@@ -962,10 +963,10 @@ function modalFs(btn){
  setTimeout(mmDraw,80);
 }
 function gchkHTML(gi,nd){
- return '<span onclick="gNTog('+gi+','+nd.id+')" style="flex:none;width:18px;height:18px;border-radius:50%;border:2px solid '+(nd.done?'#ff7a1a':'#4a4a54')+';background:'+(nd.done?'#ff7a1a':'transparent')+';color:#fff;font-size:11px;line-height:15px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent">'+(nd.done?'✓':'')+'</span>';
+ return '<span onclick="gNTog('+gi+','+nd.id+')" style="flex:none;width:22px;height:22px;border-radius:50%;border:2px solid '+(nd.done?'#ff7a1a':'#5c5c66')+';background:'+(nd.done?'#ff7a1a':'transparent')+';color:#fff;font-size:13px;line-height:19px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent">'+(nd.done?'✓':'')+'</span>';
 }
 function gAddRow(gi,id,ph){
- return '<div class="frow" style="margin-top:0"><input class="f" id="gn-'+gi+'-'+id+'" placeholder="'+ph+'" style="flex:1;min-width:0;padding:6px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+id+')"><button class="btn gray" style="padding:6px 8px;font-size:12px" onclick="gNAdd('+gi+','+id+')">+ шаг</button></div>';
+ return '<div class="frow" style="margin-top:0"><input class="f" id="gn-'+gi+'-'+id+'" placeholder="'+ph+'" style="flex:1;min-width:0;padding:6px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+id+')"><button class="btn" style="padding:6px 12px;font-size:12px" onclick="gNAdd('+gi+','+id+')">+ шаг</button></div>';
 }
 function renderGoalsModal(o){
  S.goals=(Array.isArray(S.goals)?S.goals:[]).filter(g=>g&&typeof g==='object');
@@ -1014,7 +1015,7 @@ function mmNodeV(gi,nd){
  h+='<span style="flex:1;min-width:0;'+(nd.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(nd.text)+'</span>';
  h+='<button class="del" onclick="gNDel('+gi+','+nd.id+')">✕</button></div>';
  if(kids.length)h+='<div style="border-left:2px solid #33333b;padding-left:10px;margin-left:8px;display:flex;flex-direction:column;gap:6px">'+kids.map(k=>mmNodeV(gi,k)).join('')+'</div>';
- h+='<div style="display:flex;gap:6px;padding-left:8px"><input class="f" id="gn-'+gi+'-'+nd.id+'" placeholder="Ответвление…" style="flex:1;min-width:0;padding:5px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+nd.id+')"><button class="btn gray" style="padding:5px 9px;font-size:12px" onclick="gNAdd('+gi+','+nd.id+')">+</button></div>';
+ h+='<div style="display:flex;gap:6px;padding-left:8px"><input class="f" id="gn-'+gi+'-'+nd.id+'" placeholder="Ответвление…" style="flex:1;min-width:0;padding:5px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+nd.id+')"><button class="btn" style="padding:5px 12px;font-size:12px" onclick="gNAdd('+gi+','+nd.id+')">+</button></div>';
  return h;
 }
 function mmCol(list,isLeft){
@@ -1039,7 +1040,7 @@ function mmNode(gi,nd,isLeft,pid){
  let kc='';
  if(kids.length)kc='<div style="display:flex;flex-direction:column;gap:8px;flex:none">'+kids.map(k=>mmNode(gi,k,isLeft,nd.id)).join('')+'</div>';
  const box='<div class="mm-n" data-gi="'+gi+'" data-id="'+nd.id+'" style="position:relative;z-index:1;flex:none;max-width:230px;display:flex;align-items:center;gap:6px;background:#141419;border:1px solid #2c2c34;border-radius:10px;padding:6px 8px;font-size:13px'+(nd.done?';opacity:.7':'')+'">'+gchkHTML(gi,nd)+'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;'+(nd.done?'text-decoration:line-through;color:#6d6d76':'')+'" title="'+esc(nd.text)+'">'+esc(nd.text)+'</span><button class="del" onclick="gNDel('+gi+','+nd.id+')">✕</button></div>';
- const add='<div class="frow" style="margin-top:0"><input class="f" id="gn-'+gi+'-'+nd.id+'" placeholder="Ответвление…" style="flex:1;min-width:0;padding:5px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+nd.id+')"><button class="btn gray" style="padding:5px 9px;font-size:12px" onclick="gNAdd('+gi+','+nd.id+')">+</button></div>';
+ const add='<div class="frow" style="margin-top:0"><input class="f" id="gn-'+gi+'-'+nd.id+'" placeholder="Ответвление…" style="flex:1;min-width:0;padding:5px 8px;font-size:12px" onkeydown="if(event.key===\'Enter\')gNAdd('+gi+','+nd.id+')"><button class="btn" style="padding:5px 12px;font-size:12px" onclick="gNAdd('+gi+','+nd.id+')">+</button></div>';
  return '<div class="mm-k" data-gi="'+gi+'" data-pid="'+pid+'" data-id="'+nd.id+'" style="display:flex;align-items:center;gap:14px;flex:none'+(isLeft?';flex-direction:row-reverse':'')+'"><div style="display:flex;flex-direction:column;gap:6px;flex:none">'+box+add+'</div>'+kc+'</div>';
 }
 function mmDraw(){
