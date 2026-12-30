@@ -136,7 +136,7 @@ html,body{overflow-x:hidden}
 <button class="sb" onclick="ghPush()"><span class="ic">☁️</span><span class="lbl">В GitHub</span></button>
 <button class="sb" onclick="ghPull()"><span class="ic">⬇️</span><span class="lbl">Из GitHub</span></button>
 <div class="ver" id="ghst">—</div>
-<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.10</div>
+<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.11</div>
 </div>
 <div id="main">
 <div id="pg-home" class="page"></div>
@@ -680,13 +680,13 @@ function bodySVG(hp,bp){
  +'<ellipse cx="43" cy="158" rx="7.5" ry="4"/>'
  +'<ellipse cx="57" cy="158" rx="7.5" ry="4"/>';
  const draw=parts.replace(/<(path|ellipse)/g,'<$1 fill="#1a1a20" stroke="#3a3a44" stroke-width="2.5" stroke-linejoin="round"');
- return '<svg viewBox="0 0 100 170" style="height:112px;width:auto;display:block;margin:0 auto">'
+ return '<svg viewBox="0 0 100 170" style="height:112px;width:auto;display:block;margin:0 auto"><g transform="translate(0,-6)">'
  +'<clipPath id="hdclip"><ellipse cx="50" cy="16" rx="11" ry="12.5"/></clipPath>'
  +'<clipPath id="bdclip">'+parts+'</clipPath>'
  +draw
  +'<rect x="8" y="'+by.toFixed(1)+'" width="84" height="'+bh.toFixed(1)+'" fill="#ff7a1a" clip-path="url(#bdclip)"/>'
  +'<rect x="38" y="'+hy.toFixed(1)+'" width="24" height="'+(28.5-hy).toFixed(1)+'" fill="#5fb4ff" clip-path="url(#hdclip)"/>'
- +'</svg>';
+ +'</g></svg>';
 }
 function glassSVG(pc){
  const wl=148-(148-30)*pc/100;
@@ -732,11 +732,14 @@ function waterHTML(){
  const pc=Math.min(100,n/goal*100);
  const bp=bodyPct('тело'),hp=bodyPct('ум');
  const fill=Math.round((hp+bp)/2);
- let h='<div class="card"><div class="frow" style="align-items:flex-end;gap:26px;justify-content:center;margin-top:2px">';
- h+='<div style="text-align:center;flex:none"><div class="small" style="color:#8f8f98;margin-bottom:4px">вода</div>'+glassSVG(pc);
- h+='<div style="font-size:16px;font-weight:800;margin-top:5px"><span style="color:#fff">'+n+'</span><span class="small"> / '+goal+'</span></div>';
- h+='<div class="frow" style="justify-content:center;margin-top:5px;gap:8px"><button class="btn gray" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(-1)">\u2212</button><button class="btn" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(1)">\uff0b</button></div></div>';
- h+='<div onclick="bodyModal()" title="Диаграмма навыков" style="flex:none;text-align:center;cursor:pointer"><div class="small" style="color:#8f8f98;margin-bottom:4px">\u0441\u043a\u0438\u043b</div>'+bodySVG(hp,bp);
+ let h='<div class="card"><div class="frow" style="align-items:flex-end;gap:30px;justify-content:center;margin-top:2px">';
+ h+='<div style="display:flex;flex-direction:column;align-items:center;flex:none"><div class="small" style="color:#8f8f98;margin-bottom:4px">\u0432\u043e\u0434\u0430</div>';
+ h+='<div style="display:flex;align-items:flex-end;gap:10px"><div style="display:flex;flex-direction:column;gap:8px;justify-content:center;align-self:stretch;padding-bottom:4px">'
+ +'<button class="btn gray" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(-1)">\u2212</button>'
+ +'<button class="btn" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(1)">\uff0b</button></div>'
+ +glassSVG(pc)+'</div>';
+ h+='<div style="font-size:16px;font-weight:800;margin-top:5px"><span style="color:#fff">'+n+'</span><span class="small"> / '+goal+'</span></div></div>';
+ h+='<div onclick="bodyModal()" title="\u0414\u0438\u0430\u0433\u0440\u0430\u043c\u043c\u0430 \u043d\u0430\u0432\u044b\u043a\u043e\u0432" style="flex:none;text-align:center;cursor:pointer"><div class="small" style="color:#8f8f98;margin-bottom:4px">\u0441\u043a\u0438\u043b</div>'+bodySVG(hp,bp);
  h+='<div style="font-size:16px;font-weight:800;margin-top:5px"><span style="color:#fff">'+fill+'</span><span class="small">%</span></div></div>';
  h+='</div></div>';
  return h;
