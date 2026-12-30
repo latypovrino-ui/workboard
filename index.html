@@ -136,7 +136,7 @@ html,body{overflow-x:hidden}
 <button class="sb" onclick="ghPush()"><span class="ic">☁️</span><span class="lbl">В GitHub</span></button>
 <button class="sb" onclick="ghPull()"><span class="ic">⬇️</span><span class="lbl">Из GitHub</span></button>
 <div class="ver" id="ghst">—</div>
-<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.5</div>
+<div class="ver" id="bld" style="color:#ff7a1a;font-weight:700">v29.6</div>
 </div>
 <div id="main">
 <div id="pg-home" class="page"></div>
@@ -202,7 +202,7 @@ function repair(){
  });
  S.habits.forEach(x=>{x.id=x.id||Date.now();x.marks=x.marks||{};});
  if(!Array.isArray(S.events))S.events=[];
- S.events.forEach(x=>{x.id=x.id||nextTid();x.date=x.date||'';x.time=x.time||'';x.type=x.type||'Дело';x.title=x.title||'';});
+ S.events.forEach(x=>{x.id=x.id||nextTid();x.date=x.date||'';x.time=x.time||'';x.type=x.type||'Дело';x.title=x.title||'';x.done=!!x.done;});
  if(!S.water||typeof S.water!=='object')S.water={};
  if(!Array.isArray(S.dump))S.dump=[];
  S.dump.forEach(x=>{x.id=x.id||nextTid();x.text=x.text||'';x.done=!!x.done;});
@@ -667,9 +667,11 @@ function waterHTML(){
  h+='</div></div></div></div>';
  return h;
 }
+function evTog(id){try{_evTog(id);}catch(e){errShow('событие',e);}}
+function _evTog(id){const e=(S.events||[]).find(x=>x.id===id);if(!e)return;e.done=!e.done;save();rHome();}
 function eventsHTML(){
  const t=isoOf(new Date());
- const list=(S.events||[]).filter(x=>x.date>=t).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,8);
+ const list=(S.events||[]).filter(x=>x.date>=t).sort((a,b)=>(((a.done?1:0)-(b.done?1:0))||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))).slice(0,8);
  let h='<div class="card"><div class="hhead"><span style="font-size:20px">📅</span><b>Встречи, звонки, переговоры</b>';
  h+='<button class="btn gray" style="margin-left:auto;padding:5px 10px;font-size:12px" onclick="icsLink()" title="Подписать календарь iPhone">📲 В календарь iPhone</button></div>';
  h+='<div class="frow"><input class="f" type="date" id="ev-d" value="'+t+'"><input class="f" type="time" id="ev-tm" value="12:00" style="width:96px">';
@@ -680,7 +682,7 @@ function eventsHTML(){
   h+='<table class="t" style="margin-top:8px">';
   list.forEach(x=>{
    const i=S.events.indexOf(x);
-   h+='<tr><td class="small" style="width:92px;white-space:nowrap">'+fmtD(x.date)+(x.time?', '+x.time:'')+'</td><td><span class="tag'+(x.type==='Звонок'?' tag-o':'')+'">'+esc(x.type)+'</span> '+esc(x.title)+'</td><td class="r" style="width:30px"><button class="del" onclick="delEvent('+i+')">✕</button></td></tr>';
+   h+='<tr'+(x.done?' style="opacity:.55"':'')+'><td style="width:34px"><span onclick="evTog('+x.id+')" style="display:inline-block;width:22px;height:22px;border-radius:50%;border:2px solid '+(x.done?'#ff7a1a':'#5c5c66')+';background:'+(x.done?'#ff7a1a':'transparent')+';color:#fff;font-size:13px;line-height:19px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent">'+(x.done?'✓':'')+'</span></td><td class="small" style="width:92px;white-space:nowrap">'+fmtD(x.date)+(x.time?', '+x.time:'')+'</td><td><span class="tag'+(x.type==='Звонок'?' tag-o':'')+'">'+esc(x.type)+'</span> <span style="'+(x.done?'text-decoration:line-through;color:#6d6d76':'')+'">'+esc(x.title)+'</span></td><td class="r" style="width:30px"><button class="del" onclick="delEvent('+i+')">✕</button></td></tr>';
   });
   h+='</table>';
  }
@@ -733,10 +735,17 @@ function buildICS(){
   });
  });
  (S.events||[]).forEach(x=>{
-  if(!x.date)return;
+  if(!x.date||x.done)return;
   const d=x.date.replace(/-/g,'');
-  const dt=x.time?('DTSTART:'+d+'T'+x.time.replace(':','')+'00'):('DTSTART;VALUE=DATE:'+d);
-  L.push('BEGIN:VEVENT','UID:tb-'+x.id+'@touchboard','DTSTAMP:'+stamp,dt,'SUMMARY:'+escIcs(x.type+': '+x.title),'END:VEVENT');
+  const ev=['BEGIN:VEVENT','UID:tb-'+x.id+'@touchboard','DTSTAMP:'+stamp];
+  if(x.time){
+   ev.push('DTSTART:'+d+'T'+x.time.replace(':','')+'00');
+   ev.push('BEGIN:VALARM','TRIGGER:-PT15M','ACTION:DISPLAY','DESCRIPTION:'+escIcs('Через 15 минут: '+x.type+' — '+x.title),'END:VALARM');
+  }else{
+   ev.push('DTSTART;VALUE=DATE:'+d);
+  }
+  ev.push('SUMMARY:'+escIcs(x.type+': '+x.title),'END:VEVENT');
+  L.push.apply(L,ev);
  });
  L.push('END:VCALENDAR');
  return L.join('\r\n');
