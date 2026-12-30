@@ -200,7 +200,9 @@ function repair(){
    }
   }
  });
- S.habits.forEach(x=>{x.id=x.id||Date.now();x.marks=x.marks||{};});
+ S.habits.forEach(x=>{x.id=x.id||nextTid();x.marks=x.marks||{};x.cat=x.cat||'тело';});
+ if(!Array.isArray(S.habits))S.habits=[];
+  if(!S.habits.some(h=>h.water))S.habits.unshift({id:nextId(),name:'Вода',color:'#3b82f6',cat:'питание',water:true,marks:{}});
  if(!Array.isArray(S.events))S.events=[];
  S.events.forEach(x=>{x.id=x.id||nextTid();x.date=x.date||'';x.time=x.time||'';x.type=x.type||'Дело';x.title=x.title||'';x.done=!!x.done;});
  if(!S.water||typeof S.water!=='object')S.water={};
@@ -418,6 +420,7 @@ function rHome(){
 }
 function toggleHab(id){
  const h=S.habits.find(x=>x.id===id);if(!h)return;
+ if(h.water)return;
  const t=isoOf(new Date());
  if(h.marks[t])delete h.marks[t];else h.marks[t]=true;
  save();
@@ -654,21 +657,65 @@ function waterAdd(n){
  S.water[t]=Math.max(0,(S.water[t]||0)+n);
  save();rHome();
 }
+function isHabDone(h,t){return h.water?((S.water||{})[t]||0)>=(S.waterGoal||8):!!(h.marks||{})[t];}
+function bodyPct(cat){
+ const t=isoOf(new Date());
+ const hs=(S.habits||[]).filter(h=>!h.water&&(cat==='ум'?h.cat==='ум':h.cat!=='ум'));
+ if(!hs.length)return 0;
+ let d=0;hs.forEach(h=>{if(isHabDone(h,t))d++;});
+ return Math.round(d/hs.length*100);
+}
+function bodySVG(hp,bp){
+ const hy=38-32*hp/100,bh=100*bp/100,by=144-bh;
+ return '<svg viewBox="0 0 100 150" style="width:56px;height:84px;display:block;margin:0 auto">'
+ +'<clipPath id="hdclip"><circle cx="50" cy="22" r="16"/></clipPath>'
+ +'<circle cx="50" cy="22" r="16" fill="#1a1a20" stroke="#3a3a44" stroke-width="3"/>'
+ +'<rect x="30" y="'+hy.toFixed(1)+'" width="40" height="'+(38-hy).toFixed(1)+'" fill="#5fb4ff" clip-path="url(#hdclip)"/>'
+ +'<clipPath id="bdclip"><rect x="22" y="44" width="56" height="100" rx="18"/></clipPath>'
+ +'<rect x="22" y="44" width="56" height="100" rx="18" fill="#1a1a20" stroke="#3a3a44" stroke-width="3"/>'
+ +'<rect x="22" y="'+by.toFixed(1)+'" width="56" height="'+bh.toFixed(1)+'" fill="#ff7a1a" clip-path="url(#bdclip)"/>'
+ +'</svg>';
+}
+function bodyModal(){
+ const hs=(S.habits||[]);
+ if(!hs.length){alert('Добавьте привычки — они появятся на диаграмме автоматически.');return;}
+ const C=150,R=105,n=hs.length;
+ const pts=hs.map((h,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return {x:C+R*Math.cos(a),y:C+R*Math.sin(a),a:a,h:h};});
+ const now=new Date();
+ function pct30(h){let d=0;for(let i=0;i<30;i++){if(isHabDone(h,isoOf(new Date(now.getTime()-i*864e5))))d++;}return d/30;}
+ let rings='';
+ [0.25,0.5,0.75,1].forEach(f=>{rings+='<polygon points="'+pts.map(p=>(C+(p.x-C)*f).toFixed(1)+','+(C+(p.y-C)*f).toFixed(1)).join(' ')+'" fill="none" stroke="#2c2c34"/>';});
+ const axes=pts.map(p=>'<line x1="'+C+'" y1="'+C+'" x2="'+p.x.toFixed(1)+'" y2="'+p.y.toFixed(1)+'" stroke="#2c2c34"/>').join('');
+ const labels=pts.map(p=>{
+  const lx=C+(R+26)*Math.cos(p.a),ly=C+(R+26)*Math.sin(p.a);
+  const an=Math.abs(Math.cos(p.a))<0.35?'middle':(Math.cos(p.a)>0?'start':'end');
+  return '<text x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+'" text-anchor="'+an+'" fill="#8f8f98" font-size="11">'+esc(p.h.name)+'</text>';
+ }).join('');
+ const cur=pts.map(p=>{const v=pct30(p.h);return (C+(p.x-C)*v).toFixed(1)+','+(C+(p.y-C)*v).toFixed(1);}).join(' ');
+ const poly='<polygon points="'+cur+'" fill="rgba(255,122,26,.25)" stroke="#ff7a1a" stroke-width="2.5"/>';
+ const dots=pts.map(p=>{const v=pct30(p.h);return '<circle cx="'+(C+(p.x-C)*v).toFixed(1)+'" cy="'+(C+(p.y-C)*v).toFixed(1)+'" r="3.5" fill="#ff7a1a"/>';}).join('');
+ const svg='<svg viewBox="0 0 320 320" style="width:100%;max-width:440px;display:block;margin:0 auto">'+rings+axes+labels+poly+dots+'</svg>';
+ const h='<div class="omodal"><div class="hhead"><b style="font-size:18px">🕸 Диаграмма привычек</b><button class="del" style="margin-left:auto" onclick="closeBody()">✕ закрыть</button></div><div class="small" style="color:#8f8f98;margin-bottom:8px">Оранжевый — выполнение за последние 30 дней. Новая полезная привычка попадает сюда автоматически.</div>'+svg+'</div>';
+ const old=$('#ovl2');if(old&&old.remove)old.remove();
+ const o=document.createElement('div');o.id='ovl2';o.className='ovl';o.onclick=function(e){if(e.target===o)closeBody();};
+ o.innerHTML=h;document.body.appendChild(o);
+}
+function closeBody(){const o=$('#ovl2');if(o&&o.remove)o.remove();}
 function waterHTML(){
  const t=isoOf(new Date());
  const n=(S.water||{})[t]||0;
  const goal=S.waterGoal||8;
  const pc=Math.min(100,n/goal*100);
- let h='<div class="card"><div class="hhead"><div class="glass"><div class="gfill" style="height:'+pc+'%"></div><div class="gshine"></div></div>';
- h+='<div style="flex:1;min-width:120px"><b>Вода</b><div style="font-size:24px;font-weight:800;margin:2px 0"><span style="color:#fff">'+n+'</span><span class="small"> / '+goal+' стаканов</span></div>';
- h+='<div class="frow" style="margin-top:4px">';
- h+='<button class="btn gray" style="border-radius:50%;width:38px;height:38px;padding:0;font-size:18px;margin:0" onclick="waterAdd(-1)">−</button>';
- h+='<button class="btn" style="border-radius:50%;width:38px;height:38px;padding:0;font-size:18px;margin:0" onclick="waterAdd(1)">＋</button>';
- h+='</div></div></div></div>';
+ const bp=bodyPct('тело'),hp=bodyPct('ум');
+ let h='<div class="card"><div class="hhead" style="align-items:center">';
+ h+='<div style="text-align:center;flex:none"><div class="glass" style="width:56px;height:80px"><div class="gfill" style="height:'+pc+'%"></div><div class="gshine"></div></div></div>';
+ h+='<div style="flex:1;min-width:100px"><b>Вода</b> <span class="small" style="color:#8f8f98">привычка «Вода» отмечается сама</span><div style="font-size:20px;font-weight:800;margin:2px 0"><span style="color:#fff">'+n+'</span><span class="small"> / '+goal+'</span></div>';
+ h+='<div class="frow" style="margin-top:2px"><button class="btn gray" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(-1)">−</button><button class="btn" style="border-radius:50%;width:32px;height:32px;padding:0;font-size:16px;margin:0" onclick="waterAdd(1)">＋</button></div></div>';
+ h+='<div onclick="bodyModal()" title="Диаграмма навыков" style="flex:none;text-align:center;cursor:pointer">'+bodySVG(hp,bp);
+ h+='<div class="small" style="color:#8f8f98;font-size:10px">нажми — диаграмма</div></div>';
+ h+='</div></div>';
  return h;
 }
-function evTog(id){try{_evTog(id);}catch(e){errShow('событие',e);}}
-function _evTog(id){const e=(S.events||[]).find(x=>x.id===id);if(!e)return;e.done=!e.done;save();rHome();}
 function eventsHTML(){
  const t=isoOf(new Date());
  const list=(S.events||[]).filter(x=>x.date>=t).sort((a,b)=>(((a.done?1:0)-(b.done?1:0))||(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))).slice(0,8);
@@ -841,18 +888,29 @@ function upcomingHTML(){
 /* ===== привычки: строки «сегодня + последние 7 дней» ===== */
 function habitsRowsHTML(){
  if(!S.habits.length)return '<div class="small">Привычек пока нет — добавьте на вкладке ✅.</div>';
- return S.habits.map((x,hi)=>{
-  const t=isoOf(new Date());
-  const on=!!x.marks[t];
-  let dots='';
-  for(let i=6;i>=0;i--){
-   const d=new Date();d.setDate(d.getDate()-i);
-   const ds=isoOf(d);
-   const m=!!x.marks[ds];
-   dots+='<div class="hd" style="width:28px;height:28px;font-size:10px;'+(m?'background:'+x.color+';border-color:'+x.color+';color:#fff':'')+'" title="'+ds+'" onclick="habToggle('+hi+',\''+ds+'\')">'+d.getDate()+'</div>';
-  }
-  return '<div class="hrow2"><div class="todayc" style="'+(on?'background:'+x.color+';border-color:'+x.color:'')+'" title="сегодня" onclick="toggleHab('+x.id+')">'+(on?'✓':'')+'</div><div style="flex:1;min-width:110px"><b>'+esc(x.name)+'</b><div class="small">серия: '+streak(x)+' 🔥</div></div><div class="hgrid" style="gap:4px;flex-wrap:nowrap">'+dots+'</div><button class="del" title="удалить привычку" onclick="delHab('+hi+')">✕</button></div>';
- }).join('');
+ const t=isoOf(new Date());
+ const order=['тело','ум','питание'];
+ let h='';
+ /* группировка по категориям в фиксированном порядке */
+ const groups={};
+ S.habits.forEach((x,hi)=>{const c=x.cat||'тело';(groups[c]=groups[c]||[]).push([x,hi]);});
+ const seen=[];
+ for(const c of order.concat(Object.keys(groups))){ if(!groups[c]||seen.indexOf(c)>=0)continue; seen.push(c);
+  h+='<div style="margin:10px 0 4px;font-size:12px;color:#ff7a1a;font-weight:600;letter-spacing:.05em;text-transform:uppercase">'+esc(c)+'</div>';
+  h+=groups[c].map(([x,hi])=>{
+   const on=isHabDone(x,t);
+   let dots='';
+   for(let i=6;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const ds=isoOf(d);
+    const m=isHabDone(x,ds);
+    dots+='<div class="hd" style="width:28px;height:28px;font-size:10px;'+(m?'background:'+x.color+';border-color:'+x.color+';color:#fff':'')+'" title="'+ds+(x.water?' — автоматически по стакану':'')+'" '+(x.water?'':('onclick="habToggle('+hi+',\''+ds+'\')"'))+'">'+d.getDate()+'</div>';
+   }
+   const tgl=x.water?'':'onclick="toggleHab('+x.id+')"';
+   return '<div class="hrow2"><div class="todayc" style="'+(on?'background:'+x.color+';border-color:'+x.color:'')+'" title="'+(x.water?'выполняется автоматически — заполните стакан на главной':'сегодня')+'" '+tgl+'>'+(on?'✓':'')+'</div><div style="flex:1;min-width:110px"><b>'+esc(x.name)+'</b>'+(x.cat?' <span class="small" style="opacity:.7">['+esc(x.cat)+']</span>':'')+'<div class="small">серия: '+streak(x)+' 🔥</div></div><div class="hgrid" style="gap:4px;flex-wrap:nowrap">'+dots+'</div><button class="del" title="удалить привычку" onclick="delHab('+hi+')">✕</button></div>';
+  }).join('');
+ }
+ return h;
 }
 /* ===== канбан-доска ===== */
 function bodyBoard(p,box){
@@ -916,7 +974,7 @@ function dayDone(now){
    if(x.due===t||x.start===t||x.doneAt===t){total++;if(x.done&&x.doneAt===t)done++;}
   });
  });
- (S.habits||[]).forEach(h=>{total++;if(h.marks[t])done++;});
+ (S.habits||[]).forEach(h=>{total++;if(isHabDone(h,t))done++;});
  return {total:total,done:done,pct:total?Math.round(done/total*100):dayProg(now)};
 }
 /* ===== доходы по категориям из ежедневных записей ===== */
@@ -1741,7 +1799,8 @@ function drawOvDays(m){
 function habRender(){
  let h='<h1>Привычки</h1>';
  h+='<div class="card"><b>Новая привычка</b><div class="frow">';
- h+='<input class="f" id="hb-name" placeholder="Название" style="flex:1;min-width:180px">';
+ h+='<input class="f" id="hb-name" placeholder="Название" style="flex:1;min-width:160px">';
+ h+='<select class="f" id="hb-cat" style="width:110px" title="категория"><option value="тело">тело</option><option value="ум">ум</option><option value="питание">питание</option></select>';
  h+='<button class="btn" onclick="addHab()">+ добавить привычку</button></div></div>';
  h+='<div class="card"><b>Мои привычки</b> <span class="small">— кружок слева: сегодня, числа: последние 7 дней (нажимайте, чтобы отметить день)</span><div style="margin-top:8px">'+habitsRowsHTML()+'</div></div>';
  $('#pg-hab').innerHTML=h;
@@ -1762,6 +1821,7 @@ function streak(x){
 }
 function habToggle(hi,t){
  const x=S.habits[hi];if(!x)return;
+ if(x.water)return;
  if(x.marks[t])delete x.marks[t];else x.marks[t]=true;
  save();
  if($('#pg-hab').style.display!=='none')habRender();
@@ -1771,7 +1831,7 @@ function addHab(){
  const n=$('#hb-name')?$('#hb-name').value.trim():'';
  if(!n)return;
  const colors=['#f97316','#10b981','#ef4444','#3b82f6','#a855f7','#eab308'];
- S.habits.push({id:Date.now(),name:n,color:colors[S.habits.length%colors.length],marks:{}});
+ S.habits.push({id:nextId(),name:n,color:colors[S.habits.length%colors.length],cat:($('#hb-cat')?$('#hb-cat').value:'тело'),marks:{}});
  save();habRender();
 }
 function delHab(hi){
